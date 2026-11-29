@@ -20,7 +20,7 @@ from src.prompts.tool_agent import (
 )
 
 from src.tools.hotel_tools import build_hotel_tools
-
+from src.tools.knowledge_tools import search_hotel_knowledge
 
 logger = logging.getLogger(__name__)
 
@@ -33,8 +33,10 @@ class ToolChatService:
 
         self.llm = get_llm()
 
-        self.tools = build_hotel_tools(guest_id)
-
+        self.tools = [
+            *build_hotel_tools(guest_id),
+            search_hotel_knowledge
+        ]
         self.tool_map = {
             tool.name: tool
             for tool in self.tools
