@@ -57,6 +57,8 @@ class Settings(BaseSettings):
 
     rag_score_threshold: float = 0.35
 
+    hf_token: SecretStr | None = None
+
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",
