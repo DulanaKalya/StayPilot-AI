@@ -37,6 +37,8 @@ class PendingAction(TypedDict):
 
     arguments: dict[str, Any]
 
+    summary: str
+
 
 class AgentState(MessagesState):
 
@@ -64,12 +66,14 @@ class AgentState(MessagesState):
         operator.add
     ]
 
+    routing_plan: dict[str, Any] | None
 
 def create_initial_state(
     message: str
 ) -> AgentState:
 
     message = message.strip()
+
 
     if not message:
 
@@ -98,5 +102,7 @@ def create_initial_state(
 
         "llm_calls": 0,
 
-        "errors": []
+        "errors": [],
+
+        "routing_plan": None,
     }
