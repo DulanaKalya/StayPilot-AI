@@ -29,14 +29,31 @@ class ToolChatService:
 
     MAX_TOOL_ROUNDS = 4
 
-    def __init__(self, guest_id: UUID):
+    def __init__(
+            self,
+            guest_id: UUID,
+            *,
+            tools=None,
+            system_prompt: str = TOOL_AGENT_SYSTEM_PROMPT
+    ):
 
         self.llm = get_llm()
 
-        self.tools = [
-            *build_hotel_tools(guest_id),
-            search_hotel_knowledge
-        ]
+        self.system_prompt = system_prompt
+
+        self.llm_calls = 0
+
+        if tools is None:
+
+            self.tools = [
+                *build_hotel_tools(guest_id),
+                search_hotel_knowledge
+            ]
+
+        else:
+
+            self.tools = tools
+
         self.tool_map = {
             tool.name: tool
             for tool in self.tools
@@ -104,7 +121,7 @@ class ToolChatService:
             ZoneInfo("Asia/Colombo")
         ).date()
 
-        system_prompt = TOOL_AGENT_SYSTEM_PROMPT.format(
+        system_prompt = self.system_prompt.format(
             current_date=current_date.isoformat()
         )
 
@@ -112,8 +129,11 @@ class ToolChatService:
             SystemMessage(content=system_prompt),
             HumanMessage(content=message)
         ]
+        self.llm_calls = 0
 
         for _ in range(self.MAX_TOOL_ROUNDS):
+
+            self.llm_calls += 1
 
             response = self.llm_with_tools.invoke(
                 messages
