@@ -1,12 +1,25 @@
+import logging
+
 from fastapi import APIRouter, HTTPException
 
-from groq import APIError, RateLimitError
+from groq import RateLimitError, APIError
 
 from src.api.dependencies import CurrentGuest
 
-from src.schemas.chat import ChatRequest, ChatResponse
+from src.schemas.chat import (
+    ChatRequest,
+    ChatResponse,
+    ConfirmationRequest
+)
 
-from src.services.tool_chat_service import ToolChatService
+from src.services.graph_chat_service import (
+    graph_chat_service,
+    ConfirmationNotFound,
+    ConfirmationConflict
+)
+
+
+logger = logging.getLogger(__name__)
 
 
 router = APIRouter(
@@ -15,7 +28,10 @@ router = APIRouter(
 )
 
 
-@router.post("", response_model=ChatResponse)
+@router.post(
+    "",
+    response_model=ChatResponse
+)
 def chat(
     payload: ChatRequest,
     guest_id: CurrentGuest
@@ -32,24 +48,82 @@ def chat(
 
     try:
 
-        service = ToolChatService(guest_id)
-
-        response = service.chat(message)
-
-        return ChatResponse(
-            response=response
+        return graph_chat_service.chat(
+            guest_id=guest_id,
+            message=message
         )
 
-    except RateLimitError as error:
+    except RateLimitError:
 
         raise HTTPException(
             status_code=429,
-            detail="AI usage limit reached."
-        ) from error
+            detail="LLM rate limit exceeded. Please try again."
+        )
 
-    except APIError as error:
+    except APIError:
 
         raise HTTPException(
             status_code=502,
-            detail="AI provider is temporarily unavailable."
-        ) from error
+            detail="LLM provider is unavailable."
+        )
+
+    except Exception:
+
+        logger.exception(
+            "Chat graph execution failed."
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to process the chat request."
+        )
+
+
+@router.post(
+    "/confirm",
+    response_model=ChatResponse
+)
+def confirm(
+    payload: ConfirmationRequest,
+    guest_id: CurrentGuest
+):
+
+    try:
+
+        return graph_chat_service.confirm(
+            guest_id=guest_id,
+
+            thread_id=payload.thread_id,
+
+            action_id=payload.action_id,
+
+            approved=payload.approved
+        )
+
+    except ConfirmationNotFound:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Confirmation not found."
+        )
+
+    except ConfirmationConflict as error:
+
+        raise HTTPException(
+            status_code=409,
+            detail=str(error)
+        )
+
+    except Exception:
+
+        logger.exception(
+            "Confirmation execution failed."
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                "Unable to verify the operation result. "
+                "Check its current status before retrying."
+            )
+        )
