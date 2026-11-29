@@ -34,6 +34,9 @@ class Settings(BaseSettings):
         "low", "medium", "high"
     ] = "low"
 
+    rag_chunk_size: int = 700
+    rag_chunk_overlap: int = 100
+
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",
