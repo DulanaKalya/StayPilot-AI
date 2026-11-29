@@ -25,23 +25,13 @@ def reservation_node(
 
     guest_id = runtime.context.guest_id
 
-    # Do not replace an unresolved proposal.
+    existing_action = state["pending_action"]
 
-    if state["pending_action"] is not None:
-
-        return {
-            "agent_results": [
-                {
-                    "agent": "reservation",
-                    "answer": (
-                        "Please resolve the existing "
-                        "pending operation first."
-                    )
-                }
-            ]
-        }
-
-    pending_actions: list[PendingAction] = []
+    pending_actions: list[PendingAction] = (
+        [existing_action]
+        if existing_action is not None
+        else []
+    )
 
     tools = build_reservation_tools(
         guest_id=guest_id,
@@ -58,24 +48,19 @@ def reservation_node(
         state["user_message"]
     )
 
-    pending_action = (
-        pending_actions[0]
-        if pending_actions
-        else None
-    )
+    new_action = None
 
-    # Use the trusted proposal summary rather than
-    # allowing the LLM to modify booking details.
+    if existing_action is None and pending_actions:
 
-    if pending_action is not None:
+        new_action = pending_actions[0]
 
         answer = (
-            pending_action["summary"]
+            new_action["summary"]
             + "\n\nThis operation is awaiting confirmation."
             + "\nNo database changes have been made."
         )
 
-    return {
+    updates = {
         "agent_results": [
             {
                 "agent": "reservation",
@@ -83,9 +68,13 @@ def reservation_node(
             }
         ],
 
-        "pending_action": pending_action,
-
         "llm_calls": (
             state["llm_calls"] + service.llm_calls
         )
     }
+
+    if new_action is not None:
+
+        updates["pending_action"] = new_action
+
+    return updates

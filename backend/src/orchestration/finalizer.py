@@ -48,3 +48,23 @@ def finalize_node(state: AgentState):
             AIMessage(content=answer)
         ]
     }
+
+
+def finalize_action_node(state: AgentState):
+
+    answer = state["action_response"]
+
+    if not answer:
+
+        answer = (
+            "The operation result could not be verified. "
+            "Please check its current status."
+        )
+
+    return {
+        "final_response": answer,
+
+        "messages": [
+            AIMessage(content=answer)
+        ]
+    }
