@@ -37,6 +37,26 @@ class Settings(BaseSettings):
     rag_chunk_size: int = 700
     rag_chunk_overlap: int = 100
 
+    # Embedding configuration
+
+    embedding_model: str = (
+        "sentence-transformers/all-MiniLM-L6-v2"
+    )
+
+    embedding_device: str = "cpu"
+
+    embedding_batch_size: int = 32
+
+    # Qdrant configuration
+
+    qdrant_url: str = "http://127.0.0.1:6333"
+
+    qdrant_collection: str = "staypilot_hotel_knowledge"
+
+    rag_top_k: int = 4
+
+    rag_score_threshold: float = 0.35
+
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",
