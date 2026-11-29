@@ -1,0 +1,80 @@
+from langgraph.runtime import Runtime
+
+from src.orchestration.state import (
+    AgentState,
+    PendingAction
+)
+
+from src.orchestration.context import AgentContext
+
+from src.services.tool_chat_service import ToolChatService
+
+from src.tools.guest_service_tools import (
+    build_guest_service_tools
+)
+
+from src.prompts.guest_services import (
+    GUEST_SERVICES_SYSTEM_PROMPT
+)
+
+
+def guest_services_node(
+    state: AgentState,
+    runtime: Runtime[AgentContext]
+):
+
+    guest_id = runtime.context.guest_id
+
+    existing_action = state["pending_action"]
+
+    pending_actions: list[PendingAction] = (
+        [existing_action]
+        if existing_action is not None
+        else []
+    )
+
+    tools = build_guest_service_tools(
+        guest_id=guest_id,
+        pending_actions=pending_actions
+    )
+
+    service = ToolChatService(
+        guest_id=guest_id,
+        tools=tools,
+        system_prompt=GUEST_SERVICES_SYSTEM_PROMPT
+    )
+
+    answer = service.chat(
+        state["user_message"]
+    )
+
+    new_action = None
+
+    if existing_action is None and pending_actions:
+
+        new_action = pending_actions[0]
+
+        answer = (
+            new_action["summary"]
+            + "\n\nThis operation is awaiting confirmation."
+            + "\nNo database changes have been made."
+        )
+
+    updates = {
+        "agent_results": [
+            {
+                "agent": "guest_services",
+                "answer": answer
+            }
+        ],
+
+        "llm_calls": (
+            state["llm_calls"] + service.llm_calls
+        )
+    }
+
+    if new_action is not None:
+
+        updates["pending_action"] = new_action
+
+    return updates
