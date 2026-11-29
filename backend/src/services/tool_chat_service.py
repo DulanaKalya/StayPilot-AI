@@ -1,0 +1,147 @@
+import json
+import logging
+
+from uuid import UUID
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from pydantic import ValidationError
+
+from langchain_core.messages import (
+    SystemMessage,
+    HumanMessage,
+    ToolMessage
+)
+
+from src.infrastructure.llm import get_llm
+
+from src.prompts.tool_agent import (
+    TOOL_AGENT_SYSTEM_PROMPT
+)
+
+from src.tools.hotel_tools import build_hotel_tools
+
+
+logger = logging.getLogger(__name__)
+
+
+class ToolChatService:
+
+    MAX_TOOL_ROUNDS = 4
+
+    def __init__(self, guest_id: UUID):
+
+        self.llm = get_llm()
+
+        self.tools = build_hotel_tools(guest_id)
+
+        self.tool_map = {
+            tool.name: tool
+            for tool in self.tools
+        }
+
+        self.llm_with_tools = self.llm.bind_tools(
+            self.tools
+        )
+
+    def execute_tool(self, tool_call):
+
+        tool_name = tool_call["name"]
+
+        selected_tool = self.tool_map.get(tool_name)
+
+        if selected_tool is None:
+
+            result = {
+                "error": "Unknown tool."
+            }
+
+        else:
+
+            try:
+
+                logger.info(
+                    "Executing tool: %s",
+                    tool_name
+                )
+
+                result = selected_tool.invoke(
+                    tool_call["args"]
+                )
+
+            except (ValueError, ValidationError) as error:
+
+                result = {
+                    "error": str(error)
+                }
+
+            except Exception:
+
+                logger.exception(
+                    "Tool execution failed: %s",
+                    tool_name
+                )
+
+                result = {
+                    "error": "Unable to retrieve hotel information."
+                }
+
+        return ToolMessage(
+            content=json.dumps(
+                result,
+                default=str,
+                ensure_ascii=False
+            ),
+            tool_call_id=tool_call["id"],
+            name=tool_name
+        )
+
+    def chat(self, message: str) -> str:
+
+        current_date = datetime.now(
+            ZoneInfo("Asia/Colombo")
+        ).date()
+
+        system_prompt = TOOL_AGENT_SYSTEM_PROMPT.format(
+            current_date=current_date.isoformat()
+        )
+
+        messages = [
+            SystemMessage(content=system_prompt),
+            HumanMessage(content=message)
+        ]
+
+        for _ in range(self.MAX_TOOL_ROUNDS):
+
+            response = self.llm_with_tools.invoke(
+                messages
+            )
+
+            if response.invalid_tool_calls:
+                return (
+                    "I couldn't process the requested operation. "
+                    "Please try rephrasing your request."
+                )
+
+            messages.append(response)
+
+            if not response.tool_calls:
+
+                if isinstance(response.content, str):
+                    return response.content
+
+                return response.text
+
+            for tool_call in response.tool_calls:
+
+                tool_message = self.execute_tool(
+                    tool_call
+                )
+
+                messages.append(tool_message)
+
+        return (
+            "I couldn't complete your request within "
+            "the available processing steps. "
+            "Please try again with a simpler request."
+        )

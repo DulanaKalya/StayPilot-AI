@@ -3,8 +3,10 @@ from fastapi import APIRouter, HTTPException
 from groq import APIError, RateLimitError
 
 from src.api.dependencies import CurrentGuest
+
 from src.schemas.chat import ChatRequest, ChatResponse
-from src.services.chat_service import ChatService
+
+from src.services.tool_chat_service import ToolChatService
 
 
 router = APIRouter(
@@ -14,7 +16,7 @@ router = APIRouter(
 
 
 @router.post("", response_model=ChatResponse)
-async def chat(
+def chat(
     payload: ChatRequest,
     guest_id: CurrentGuest
 ):
@@ -22,6 +24,7 @@ async def chat(
     message = payload.message.strip()
 
     if not message:
+
         raise HTTPException(
             status_code=400,
             detail="Message cannot be empty."
@@ -29,9 +32,9 @@ async def chat(
 
     try:
 
-        service = ChatService()
+        service = ToolChatService(guest_id)
 
-        response = await service.achat(message)
+        response = service.chat(message)
 
         return ChatResponse(
             response=response
