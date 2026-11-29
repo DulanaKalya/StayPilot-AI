@@ -68,6 +68,12 @@ class AgentState(MessagesState):
 
     routing_plan: dict[str, Any] | None
 
+    confirmation_owner: str | None
+
+    confirmation_approved: bool | None
+
+    action_response: str | None
+
 def create_initial_state(
     message: str
 ) -> AgentState:
@@ -105,4 +111,10 @@ def create_initial_state(
         "errors": [],
 
         "routing_plan": None,
+
+        "confirmation_owner": None,
+
+        "confirmation_approved": None,
+
+        "action_response": None,
     }
