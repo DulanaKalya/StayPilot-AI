@@ -11,12 +11,19 @@ class ConfirmationDecision(str, Enum):
 
 
 APPROVAL_PHRASES = {
+    "i approve",
+    "approve this request",
+    "i approve this request",
     "confirm this action",
-    "i confirm this action"
+    "i confirm this action",
+    "i confirm"
 }
 
 
 REJECTION_PHRASES = {
+    "i reject",
+    "reject this request",
+    "i reject this request",
     "reject this action",
     "i reject this action"
 }

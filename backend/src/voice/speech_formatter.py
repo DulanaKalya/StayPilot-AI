@@ -3,30 +3,44 @@ import re
 
 def format_for_speech(text: str) -> str:
 
-    # Remove Markdown heading markers.
+    # Remove internal document citations.
+    text = re.sub(
+        r"\(\s*Source(?:s)?\s*:[^)]*\)",
+        "",
+        text,
+        flags=re.IGNORECASE
+    )
+
+    # Remove Markdown headings.
     text = re.sub(
         r"(?m)^\s*#{1,6}\s+",
         "",
         text
     )
 
-    # Remove common emphasis markers.
+    # Remove Markdown emphasis.
     text = text.replace("**", "")
     text = text.replace("__", "")
     text = text.replace("`", "")
 
-    # Remove bullet markers.
+    # Replace bullet markers with natural pauses.
     text = re.sub(
         r"(?m)^\s*[-*]\s+",
-        "",
+        ". ",
         text
     )
 
-    # Normalize whitespace.
+    # Improve currency pronunciation.
     text = re.sub(
-        r"\s+",
-        " ",
+        r"USD\s*([\d,.]+)",
+        r"\1 US dollars",
         text
     )
+
+    # Remove technical date-format instructions.
+    text = text.replace("(YYYY-MM-DD)", "")
+
+    # Normalize whitespace.
+    text = re.sub(r"\s+", " ", text)
 
     return text.strip()

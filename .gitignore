@@ -1,6 +1,227 @@
+# ==========================================
+# Environment Variables & Secrets
+# ==========================================
 .env
-.env
+.env.*
+!.env.example
+!.env.*.example
 
-# Local audio test recordings
+secrets/
+credentials/
+*.pem
+*.key
+*.p12
+*.pfx
+
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+.Python
+.python_history
+
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+
+# ==========================================
+# Virtual Environments
+# ==========================================
+.venv/
+venv/
+env/
+ENV/
+venv.bak/
+env.bak/
+
+
+# ==========================================
+# Python Testing & Code Quality
+# ==========================================
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.pytype/
+.hypothesis/
+.tox/
+.nox/
+
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+nosetests.xml
+
+
+# ==========================================
+# Jupyter Notebooks
+# ==========================================
+.ipynb_checkpoints/
+
+
+# ==========================================
+# Logs & Temporary Files
+# ==========================================
+logs/
+*.log
+*.tmp
+*.temp
+*.pid
+*.bak
+*.swp
+*.swo
+
+tmp/
+temp/
+
+
+# ==========================================
+# Local Databases & Checkpoints
+# ==========================================
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+checkpoints/
+checkpoint_data/
+postgres_data/
+pgdata/
+
+
+# ==========================================
+# Qdrant Vector Database
+# ==========================================
+qdrant_data/
+qdrant_storage/
+qdrant_snapshots/
+*.snapshot
+
+
+# ==========================================
+# Hugging Face & ML Model Cache
+# ==========================================
+.cache/
+.huggingface/
+hf_cache/
+model_cache/
+
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+
+# ==========================================
+# Voice AI / LiveKit / Deepgram
+# ==========================================
 backend/tests/assets/*.wav
 backend/tests/assets/*.mp3
+backend/tests/assets/*.ogg
+backend/tests/assets/*.flac
+backend/tests/assets/*.m4a
+backend/tests/assets/*.webm
+
+recordings/
+audio_outputs/
+generated_audio/
+
+
+# ==========================================
+# Node.js & React Frontend
+# ==========================================
+node_modules/
+dist/
+dist-ssr/
+.next/
+.nuxt/
+.output/
+.vite/
+.parcel-cache/
+.turbo/
+coverage/
+
+*.tsbuildinfo
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# ==========================================
+# Docker
+# ==========================================
+docker-compose.override.yml
+compose.override.yaml
+
+docker_data/
+volumes/
+
+
+# ==========================================
+# IDE & Editor Settings
+# ==========================================
+.vscode/
+.idea/
+*.iml
+.history/
+*.code-workspace
+
+
+# ==========================================
+# Operating System Files
+# ==========================================
+.DS_Store
+.AppleDouble
+.LSOverride
+
+Thumbs.db
+Desktop.ini
+
+.Trash-*
+.directory
+
+
+# ==========================================
+# Generated Outputs
+# ==========================================
+outputs/
+artifacts/
+exports/
+reports/generated/
+
+
+# ==========================================
+# Keep Important Configuration & Lock Files
+# ==========================================
+!.env.example
+!uv.lock
+!pyproject.toml
+!package-lock.json
+!pnpm-lock.yaml
+!yarn.lock
+!Dockerfile
+!docker-compose.yml
+!compose.yaml
