@@ -8,7 +8,7 @@ from src.orchestration.context import AgentContext
 
 from src.services.tool_chat_service import ToolChatService
 
-from src.tools.knowledge_tools import (
+from src.tools.mcp_tools import (
     search_hotel_knowledge as knowledge_search_tool
 )
 

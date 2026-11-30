@@ -25,6 +25,10 @@ from src.tools.memory_tools import (
 
 from src.memory.procedural import build_agent_prompt
 
+from src.tools.mcp_tools import (
+    get_room_types as mcp_get_room_types,
+    check_room_availability as mcp_check_availability
+)
 
 def reservation_node(
     state: AgentState,
@@ -45,6 +49,22 @@ def reservation_node(
         guest_id=guest_id,
         pending_actions=pending_actions
     )
+
+    remote_tool_names = {
+        "get_room_types",
+        "check_room_availability"
+    }
+
+    tools = [
+        selected_tool
+        for selected_tool in tools
+        if selected_tool.name not in remote_tool_names
+    ]
+
+    tools.extend([
+        mcp_get_room_types,
+        mcp_check_availability
+    ])
 
     tools.append(
         build_reservation_memory_tool(

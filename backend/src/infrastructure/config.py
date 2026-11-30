@@ -65,6 +65,8 @@ class Settings(BaseSettings):
 
     mcp_port: int = 8002
 
+    mcp_timeout: float = 30.0
+
     mcp_server_url: str = (
         "http://127.0.0.1:8002/mcp"
     )
