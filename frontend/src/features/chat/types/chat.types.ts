@@ -50,3 +50,29 @@ export interface ConfirmationRequest {
 
     approved: boolean
 }
+
+export interface Message {
+
+    id: string
+
+    role: "user" | "assistant"
+
+    content: string
+
+    createdAt: string
+}
+
+export interface ChatSession {
+
+    messages: Message[]
+
+    threadId: string | null
+
+    pendingConfirmation: ConfirmationDetails | null
+
+    isBlocked: boolean
+
+    isSending: boolean
+
+    error: string | null
+}

@@ -9,6 +9,7 @@ import { ChatPage } from "@/pages/ChatPage"
 
 import { navigation } from "@/config/navigation"
 
+import { useChat } from "@/features/chat/hooks/useChat"
 
 
 function NotFoundPage() {
@@ -38,6 +39,9 @@ function NotFoundPage() {
 
 export function AppRoutes() {
 
+    // Held here so the conversation survives navigating away from /chat.
+    const chat = useChat()
+
     return (
 
         <Routes>
@@ -51,7 +55,7 @@ export function AppRoutes() {
 
                 <Route
                     path="/chat"
-                    element={<ChatPage />}
+                    element={<ChatPage chat={chat} />}
                 />
 
                 {navigation
@@ -87,3 +91,4 @@ export function AppRoutes() {
         </Routes>
     )
 }
+

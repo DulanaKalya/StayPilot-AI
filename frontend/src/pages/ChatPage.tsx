@@ -1,169 +1,279 @@
-import { useMutation } from "@tanstack/react-query"
+import { useEffect, useRef } from "react"
 
 import {
-    MessageSquare,
-    Loader2,
-    CheckCircle2
+    Bot,
+    Plus,
+    AlertCircle,
+    Clock3
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 
-import {
-    Card,
-    CardHeader,
-    CardTitle,
-    CardDescription,
-    CardContent
-} from "@/components/ui/card"
+import { ChatMessage } from
+    "@/features/chat/components/ChatMessage"
 
-import {
-    sendChatMessage
-} from "@/features/chat/api/chatApi"
+import { ChatInput } from
+    "@/features/chat/components/ChatInput"
 
-import {
-    getApiErrorMessage
-} from "@/api/errors"
+import { ChatSuggestions } from
+    "@/features/chat/components/ChatSuggestions"
+
+import type { ChatController } from
+    "@/features/chat/hooks/useChat"
 
 
-export function ChatPage() {
+interface ChatPageProps {
 
-    const chatMutation = useMutation({
+    chat: ChatController
+}
 
-        mutationFn: sendChatMessage
-    })
 
-    function testConnection() {
+export function ChatPage({
+    chat
+}: ChatPageProps) {
 
-        chatMutation.mutate({
+    const scrollRef =
+        useRef<HTMLDivElement>(null)
 
-            message: "What room categories do you offer?"
-        })
-    }
+
+    useEffect(() => {
+
+        const container = scrollRef.current
+
+        if (container) {
+
+            container.scrollTo({
+                top: container.scrollHeight,
+                behavior: "smooth"
+            })
+        }
+
+    }, [
+        chat.messages,
+        chat.isSending,
+        chat.pendingConfirmation,
+        chat.error
+    ])
+
 
     return (
 
-        <div className="mx-auto max-w-3xl space-y-6">
+        <div className="mx-auto flex min-h-[550px] h-[calc(100dvh-10rem)] max-w-5xl flex-col overflow-hidden rounded-2xl border bg-card shadow-sm">
 
-            <div>
+            {/* Chat header */}
 
-                <h1 className="text-3xl font-semibold">
+            <header className="flex shrink-0 items-center justify-between gap-3 border-b p-4 sm:px-6">
 
-                    AI Chat
+                <div className="flex items-center gap-3">
 
-                </h1>
+                    <div className="rounded-xl bg-primary p-3 text-primary-foreground">
 
-                <p className="mt-2 text-muted-foreground">
+                        <Bot className="h-6 w-6" />
 
-                    Test the connection to our
-                    LangGraph backend.
+                    </div>
 
-                </p>
+                    <div>
+
+                        <h1 className="font-semibold">
+
+                            StayPilot AI
+
+                        </h1>
+
+                        <p className="text-xs text-muted-foreground">
+
+                            Your personal hotel concierge
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <Button
+
+                    variant="outline"
+
+                    size="sm"
+
+                    onClick={chat.newChat}
+
+                    disabled={
+                        chat.isSending ||
+                        chat.isBlocked ||
+                        !!chat.pendingConfirmation
+                    }
+                >
+
+                    <Plus className="h-4 w-4" />
+
+                    New chat
+
+                </Button>
+
+            </header>
+
+            {/* Conversation */}
+
+            <div
+
+                ref={scrollRef}
+
+                role="log"
+
+                aria-label="Chat conversation"
+
+                className="min-h-0 flex-1 space-y-6 overflow-y-auto bg-background p-4 sm:p-6"
+            >
+
+                {chat.messages.map((message) => (
+
+                    <ChatMessage
+                        key={message.id}
+                        message={message}
+                    />
+                ))}
+
+                {chat.messages.length === 1 &&
+                    !chat.isBlocked && (
+
+                    <ChatSuggestions
+
+                        onSelect={chat.sendMessage}
+
+                        disabled={!chat.canSend}
+                    />
+                )}
+
+                {chat.isSending && (
+
+                    <div className="flex items-start gap-3">
+
+                        <div className="rounded-xl bg-secondary p-2">
+
+                            <Bot className="h-5 w-5 text-primary" />
+
+                        </div>
+
+                        <div className="flex items-center gap-2 rounded-2xl border bg-card px-5 py-4">
+
+                            {[0, 150, 300].map((delay) => (
+
+                                <span
+
+                                    key={delay}
+
+                                    className="h-2 w-2 animate-bounce rounded-full bg-primary/60"
+
+                                    style={{
+                                        animationDelay: `${delay}ms`
+                                    }}
+                                />
+                            ))}
+
+                            <span className="ml-2 text-xs text-muted-foreground">
+
+                                Thinking...
+
+                            </span>
+
+                        </div>
+
+                    </div>
+                )}
+
+                {/* Temporary confirmation preview */}
+
+                {chat.pendingConfirmation && (
+
+                    <div className="ml-0 space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:ml-12">
+
+                        <div className="flex items-center gap-2 font-medium text-amber-900">
+
+                            <Clock3 className="h-5 w-5" />
+
+                            Awaiting confirmation
+
+                        </div>
+
+                        <p className="whitespace-pre-wrap text-sm text-amber-900">
+
+                            {chat.pendingConfirmation.summary}
+
+                        </p>
+
+                        <p className="text-xs text-amber-800">
+
+                            This action has not been executed.
+                            Approval controls will be added
+                            in the next implementation step.
+
+                        </p>
+
+                    </div>
+                )}
+
+                {chat.error && (
+
+                    <div
+
+                        role="alert"
+
+                        className="space-y-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+                    >
+
+                        <div className="flex items-center gap-2 font-medium">
+
+                            <AlertCircle className="h-5 w-5" />
+
+                            Unable to verify request
+
+                        </div>
+
+                        <p>{chat.error}</p>
+
+                        <p>
+
+                            Verify the previous request before
+                            starting another conversation.
+                            It will not be retried automatically.
+
+                        </p>
+
+                    </div>
+                )}
 
             </div>
 
-            <Card>
+            {/* Message composer */}
 
-                <CardHeader>
+            <footer className="shrink-0 space-y-2 border-t bg-card p-4">
 
-                    <MessageSquare className="mb-2 h-7 w-7 text-primary" />
+                {chat.pendingConfirmation && (
 
-                    <CardTitle>
+                    <p className="text-center text-xs text-amber-700">
 
-                        Backend Connection Test
+                        Resolve the pending operation to continue.
 
-                    </CardTitle>
+                    </p>
+                )}
 
-                    <CardDescription>
+                <ChatInput
 
-                        Send a test message to StayPilot AI.
+                    onSend={chat.sendMessage}
 
-                    </CardDescription>
+                    disabled={!chat.canSend}
 
-                </CardHeader>
+                    isSending={chat.isSending}
+                />
 
-                <CardContent className="space-y-5">
+                <p className="text-center text-xs text-muted-foreground">
 
-                    <Button
-                        onClick={testConnection}
-                        disabled={!chatMutation.isIdle}
-                    >
+                    AI-powered guest assistance · Azure Bay Resort
 
-                        {chatMutation.isPending && (
+                </p>
 
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-
-                        )}
-
-                        {chatMutation.isPending
-                            ? "Processing..."
-                            : "Test backend connection"
-                        }
-
-                    </Button>
-
-                    {chatMutation.isError && (
-
-                        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-
-                            {getApiErrorMessage(
-                                chatMutation.error
-                            )}
-
-                        </div>
-
-                    )}
-
-                    {chatMutation.isSuccess && (
-
-                        <div className="space-y-4">
-
-                            <div className="flex items-center gap-2 text-sm font-medium text-green-700">
-
-                                <CheckCircle2 className="h-5 w-5" />
-
-                                Backend connected successfully.
-
-                            </div>
-
-                            <div className="rounded-lg bg-secondary p-4">
-
-                                <p className="mb-2 text-sm font-medium">
-
-                                    Assistant response
-
-                                </p>
-
-                                <p className="whitespace-pre-wrap text-sm">
-
-                                    {chatMutation.data.response}
-
-                                </p>
-
-                            </div>
-
-                            <div className="space-y-2 break-all text-sm text-muted-foreground">
-
-                                <p>
-                                    Thread ID: {chatMutation.data.thread_id}
-                                </p>
-
-                                <p>
-                                    Status: {chatMutation.data.status}
-                                </p>
-
-                                <p>
-                                    LLM calls: {chatMutation.data.llm_calls}
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                    )}
-
-                </CardContent>
-
-            </Card>
+            </footer>
 
         </div>
     )
