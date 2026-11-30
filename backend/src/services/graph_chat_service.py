@@ -26,6 +26,10 @@ from langchain_core.messages import HumanMessage
 
 logger = logging.getLogger(__name__)
 
+from src.infrastructure.observability import (
+    trace_graph_execution
+)
+
 
 class ConfirmationNotFound(Exception):
     pass
@@ -173,19 +177,29 @@ class GraphChatService:
 
             try:
 
-                result = self.graph.invoke(
-                    {
-                        "messages": [
-                            HumanMessage(content=message)
-                        ],
+                with trace_graph_execution(
 
-                        "user_message": message
-                    },
+                        config=config,
 
-                    config=config,
+                        thread_id=thread_id,
 
-                    context=context
-                )
+                        operation="chat"
+
+                ) as traced_config:
+
+                    result = self.graph.invoke(
+                        {
+                            "messages": [
+                                HumanMessage(content=message)
+                            ],
+
+                            "user_message": message
+                        },
+
+                        config=traced_config,
+
+                        context=context
+                    )
 
                 return self.format_response(
                     result,
@@ -257,17 +271,28 @@ class GraphChatService:
                     "The operation is not awaiting confirmation."
                 )
 
-            result = resume_confirmation(
-                graph=self.graph,
+            with trace_graph_execution(
 
-                config=config,
+                    config=config,
 
-                context=context,
+                    thread_id=thread_id,
 
-                action_id=str(action_id),
+                    operation="confirmation"
 
-                approved=approved
-            )
+            ) as traced_config:
+
+                result = resume_confirmation(
+
+                    graph=self.graph,
+
+                    config=traced_config,
+
+                    context=context,
+
+                    action_id=str(action_id),
+
+                    approved=approved
+                )
 
             return self.format_response(
                 result,

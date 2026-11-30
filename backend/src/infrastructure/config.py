@@ -71,6 +71,17 @@ class Settings(BaseSettings):
         "http://127.0.0.1:8002/mcp"
     )
 
+    # Langfuse Configuration
+
+    langfuse_enabled: bool = False
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: SecretStr | None = None
+    langfuse_base_url: str = (
+        "https://cloud.langfuse.com"
+    )
+
+    langfuse_capture_content: bool = False
+
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",

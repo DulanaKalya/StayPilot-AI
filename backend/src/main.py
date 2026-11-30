@@ -23,6 +23,11 @@ from src.services.graph_chat_service import (
     GraphChatService
 )
 
+from src.infrastructure.observability import (
+    get_langfuse_client,
+    shutdown_observability
+)
+
 import logging
 
 logging.basicConfig(
@@ -52,13 +57,27 @@ async def lifespan(app: FastAPI):
 
         print("PostgreSQL checkpointer connected.")
 
+        client = get_langfuse_client()
+
+        if client is not None:
+
+            print("Langfuse client initialized.")
+
         yield
 
     finally:
 
-        pool.close()
+        try:
 
-        print("Checkpoint connection pool closed.")
+            shutdown_observability()
+
+        finally:
+
+            pool.close()
+
+            print(
+                "Checkpoint connection pool closed."
+            )
 
 
 
