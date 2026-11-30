@@ -82,6 +82,12 @@ class Settings(BaseSettings):
 
     langfuse_capture_content: bool = False
 
+    # LiveKit Configuration
+
+    livekit_url: str | None = None
+    livekit_api_key: str | None = None
+    livekit_api_secret: SecretStr | None = None
+
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",
