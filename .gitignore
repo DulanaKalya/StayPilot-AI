@@ -1,2 +1,6 @@
 .env
 .env
+
+# Local audio test recordings
+backend/tests/assets/*.wav
+backend/tests/assets/*.mp3

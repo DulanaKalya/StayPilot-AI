@@ -88,6 +88,12 @@ class Settings(BaseSettings):
     livekit_api_key: str | None = None
     livekit_api_secret: SecretStr | None = None
 
+    # Deepgram Configuration
+
+    deepgram_api_key: SecretStr | None = None
+    deepgram_stt_model: str = "nova-3"
+    deepgram_stt_language: str = "en"
+
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",
