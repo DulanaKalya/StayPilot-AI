@@ -5,7 +5,10 @@ import { AppLayout } from "@/components/layout/AppLayout"
 import { OverviewPage } from "@/pages/OverviewPage"
 import { PlaceholderPage } from "@/pages/PlaceholderPage"
 
+import { ChatPage } from "@/pages/ChatPage"
+
 import { navigation } from "@/config/navigation"
+
 
 
 function NotFoundPage() {
@@ -46,8 +49,17 @@ export function AppRoutes() {
                     element={<OverviewPage />}
                 />
 
+                <Route
+                    path="/chat"
+                    element={<ChatPage />}
+                />
+
                 {navigation
-                    .filter((item) => item.path !== "/")
+                    .filter(
+                        (item) =>
+                            item.path !== "/" &&
+                            item.path !== "/chat"
+                    )
                     .map((item) => (
 
                         <Route
