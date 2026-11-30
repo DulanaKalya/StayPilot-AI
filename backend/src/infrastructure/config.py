@@ -119,6 +119,12 @@ class Settings(BaseSettings):
 
     voice_min_interruption_duration: float = 0.5
 
+    # Voice Backend Configuration
+
+    voice_backend_url: str = "http://127.0.0.1:8081"
+
+    voice_backend_timeout: float = 60.0
+
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",
