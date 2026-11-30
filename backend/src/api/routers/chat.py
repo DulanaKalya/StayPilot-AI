@@ -12,11 +12,27 @@ from src.schemas.chat import (
     ConfirmationRequest
 )
 
+from typing import Annotated
+
+from fastapi import Depends, Request
+
 from src.services.graph_chat_service import (
-    graph_chat_service,
+    GraphChatService,
     ConfirmationNotFound,
     ConfirmationConflict
 )
+
+def get_graph_chat_service(
+    request: Request
+) -> GraphChatService:
+
+    return request.app.state.graph_chat_service
+
+
+GraphService = Annotated[
+    GraphChatService,
+    Depends(get_graph_chat_service)
+]
 
 
 logger = logging.getLogger(__name__)
@@ -34,7 +50,8 @@ router = APIRouter(
 )
 def chat(
     payload: ChatRequest,
-    guest_id: CurrentGuest
+    guest_id: CurrentGuest,
+    service: GraphService
 ):
 
     message = payload.message.strip()
@@ -48,7 +65,7 @@ def chat(
 
     try:
 
-        return graph_chat_service.chat(
+        return service.chat(
             guest_id=guest_id,
             message=message
         )
@@ -85,18 +102,16 @@ def chat(
 )
 def confirm(
     payload: ConfirmationRequest,
-    guest_id: CurrentGuest
+    guest_id: CurrentGuest,
+    service: GraphService
 ):
 
     try:
 
-        return graph_chat_service.confirm(
+        return service.confirm(
             guest_id=guest_id,
-
             thread_id=payload.thread_id,
-
             action_id=payload.action_id,
-
             approved=payload.approved
         )
 

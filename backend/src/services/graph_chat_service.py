@@ -3,7 +3,7 @@ import logging
 from threading import Lock
 from uuid import UUID, uuid4
 
-from langgraph.checkpoint.memory import InMemorySaver
+#from langgraph.checkpoint.memory import InMemorySaver
 
 from src.orchestration.state import create_initial_state
 
@@ -36,9 +36,9 @@ class ConfirmationConflict(Exception):
 
 class GraphChatService:
 
-    def __init__(self):
+    def __init__(self, checkpointer):
 
-        self.checkpointer = InMemorySaver()
+        self.checkpointer = checkpointer
 
         self.graph = build_multi_agent_graph(
             checkpointer=self.checkpointer
@@ -244,4 +244,4 @@ class GraphChatService:
 
 # Shared service instance for this backend process.
 
-graph_chat_service = GraphChatService()
+# graph_chat_service = GraphChatService()

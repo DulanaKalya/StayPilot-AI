@@ -11,9 +11,50 @@ from src.api.routers import (
 )
 from src.api.routers import chat
 
+from contextlib import asynccontextmanager
+
+from langgraph.checkpoint.postgres import PostgresSaver
+
+from src.memory.checkpointer import (
+    create_checkpoint_pool
+)
+
+from src.services.graph_chat_service import (
+    GraphChatService
+)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+
+    pool = create_checkpoint_pool()
+
+    try:
+
+        pool.open(wait=True)
+
+        checkpointer = PostgresSaver(pool)
+
+        app.state.graph_chat_service = (
+            GraphChatService(
+                checkpointer=checkpointer
+            )
+        )
+
+        print("PostgreSQL checkpointer connected.")
+
+        yield
+
+    finally:
+
+        pool.close()
+
+        print("Checkpoint connection pool closed.")
+
+
 
 app = FastAPI(
     title=settings.app_name,
+    lifespan=lifespan,
     description="Multi-Agentic Voice AI Hotel Concierge",
     version="0.1.0"
 )
