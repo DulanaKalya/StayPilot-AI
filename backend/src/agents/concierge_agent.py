@@ -18,6 +18,7 @@ from src.prompts.concierge_agent import (
 
 from src.memory.short_term import get_recent_history
 
+from src.memory.procedural import build_agent_prompt
 
 def concierge_node(
     state: AgentState,
@@ -48,6 +49,11 @@ def concierge_node(
 
         return result
 
+    system_prompt = build_agent_prompt(
+        agent="concierge",
+        base_prompt=CONCIERGE_AGENT_SYSTEM_PROMPT
+    )
+
     service = ToolChatService(
         guest_id=guest_id,
 
@@ -55,7 +61,8 @@ def concierge_node(
             search_hotel_knowledge
         ],
 
-        system_prompt=CONCIERGE_AGENT_SYSTEM_PROMPT
+        system_prompt=system_prompt
+
     )
 
     answer = service.chat(

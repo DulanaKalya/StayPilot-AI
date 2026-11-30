@@ -23,6 +23,8 @@ from src.tools.memory_tools import (
     build_reservation_memory_tool
 )
 
+from src.memory.procedural import build_agent_prompt
+
 
 def reservation_node(
     state: AgentState,
@@ -50,10 +52,18 @@ def reservation_node(
         )
     )
 
+    system_prompt = build_agent_prompt(
+        agent="reservation",
+        base_prompt=RESERVATION_SYSTEM_PROMPT
+    )
+
     service = ToolChatService(
+
         guest_id=guest_id,
+
         tools=tools,
-        system_prompt=RESERVATION_SYSTEM_PROMPT
+
+        system_prompt=system_prompt
     )
 
     answer = service.chat(

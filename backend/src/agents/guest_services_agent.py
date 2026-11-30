@@ -23,6 +23,8 @@ from src.tools.memory_tools import (
     build_service_memory_tool
 )
 
+from src.memory.procedural import build_agent_prompt
+
 def guest_services_node(
     state: AgentState,
     runtime: Runtime[AgentContext]
@@ -49,10 +51,15 @@ def guest_services_node(
         )
     )
 
+    system_prompt = build_agent_prompt(
+        agent="guest_services",
+        base_prompt=GUEST_SERVICES_SYSTEM_PROMPT
+    )
+
     service = ToolChatService(
         guest_id=guest_id,
         tools=tools,
-        system_prompt=GUEST_SERVICES_SYSTEM_PROMPT
+        system_prompt=system_prompt
     )
 
     answer = service.chat(
