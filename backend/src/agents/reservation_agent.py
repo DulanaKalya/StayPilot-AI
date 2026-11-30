@@ -17,6 +17,8 @@ from src.prompts.reservation import (
     RESERVATION_SYSTEM_PROMPT
 )
 
+from src.memory.short_term import get_recent_history
+
 
 def reservation_node(
     state: AgentState,
@@ -45,7 +47,10 @@ def reservation_node(
     )
 
     answer = service.chat(
-        state["user_message"]
+
+        message=state["user_message"],
+
+        history=get_recent_history(state)
     )
 
     new_action = None

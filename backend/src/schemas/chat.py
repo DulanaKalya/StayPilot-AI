@@ -20,6 +20,8 @@ class ChatRequest(BaseModel):
         max_length=2000
     )
 
+    thread_id: UUID | None = None
+
 
 class ConfirmationDetails(BaseModel):
 

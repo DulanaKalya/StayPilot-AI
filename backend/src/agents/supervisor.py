@@ -16,6 +16,11 @@ from src.orchestration.state import AgentState
 
 from src.prompts.supervisor import SUPERVISOR_SYSTEM_PROMPT
 
+from src.memory.short_term import (
+    get_recent_history,
+    CONVERSATION_CONTEXT_INSTRUCTIONS
+)
+
 
 logger = logging.getLogger(__name__)
 
@@ -41,9 +46,17 @@ def supervisor_node(state: AgentState):
         llm = get_supervisor_llm()
 
         plan = llm.invoke([
+
             SystemMessage(
-                content=SUPERVISOR_SYSTEM_PROMPT
+                content=(
+                        SUPERVISOR_SYSTEM_PROMPT
+                        + "\n\n"
+                        + CONVERSATION_CONTEXT_INSTRUCTIONS
+                )
             ),
+
+            *get_recent_history(state),
+
             HumanMessage(
                 content=state["user_message"]
             )

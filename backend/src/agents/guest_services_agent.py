@@ -17,6 +17,7 @@ from src.prompts.guest_services import (
     GUEST_SERVICES_SYSTEM_PROMPT
 )
 
+from src.memory.short_term import get_recent_history
 
 def guest_services_node(
     state: AgentState,
@@ -45,7 +46,10 @@ def guest_services_node(
     )
 
     answer = service.chat(
-        state["user_message"]
+
+        message=state["user_message"],
+
+        history=get_recent_history(state)
     )
 
     new_action = None

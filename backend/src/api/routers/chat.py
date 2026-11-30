@@ -67,7 +67,8 @@ def chat(
 
         return service.chat(
             guest_id=guest_id,
-            message=message
+            message=message,
+            thread_id=payload.thread_id
         )
 
     except RateLimitError:
@@ -82,6 +83,20 @@ def chat(
         raise HTTPException(
             status_code=502,
             detail="LLM provider is unavailable."
+        )
+
+    except ConfirmationNotFound:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found."
+        )
+
+    except ConfirmationConflict as error:
+
+        raise HTTPException(
+            status_code=409,
+            detail=str(error)
         )
 
     except Exception:

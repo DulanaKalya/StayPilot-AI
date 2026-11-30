@@ -39,6 +39,10 @@ from src.orchestration.confirmation import (
     execute_action_node
 )
 
+from src.orchestration.initialize_turn import (
+    initialize_turn_node
+)
+
 
 def build_multi_agent_graph(
     checkpointer=None
@@ -52,6 +56,10 @@ def build_multi_agent_graph(
     # -------------------------------
     # Register agent nodes
     # -------------------------------
+    builder.add_node(
+        "initialize_turn",
+        initialize_turn_node
+    )
 
     builder.add_node(
         "supervisor",
@@ -112,6 +120,11 @@ def build_multi_agent_graph(
 
     builder.add_edge(
         START,
+        "initialize_turn"
+    )
+
+    builder.add_edge(
+        "initialize_turn",
         "supervisor"
     )
 

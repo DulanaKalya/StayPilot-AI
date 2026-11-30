@@ -14,6 +14,7 @@ from src.services.action_executor import (
     execute_pending_action
 )
 
+from langchain_core.messages import HumanMessage
 
 logger = logging.getLogger(__name__)
 
@@ -100,7 +101,17 @@ def confirmation_node(
         )
 
     return {
-        "confirmation_approved": decision["approved"]
+        "confirmation_approved": decision["approved"],
+
+        "messages": [
+            HumanMessage(
+                content=(
+                    "I approve the pending operation."
+                    if decision["approved"]
+                    else "I reject the pending operation."
+                )
+            )
+        ]
     }
 
 

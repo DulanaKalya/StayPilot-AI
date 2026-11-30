@@ -22,6 +22,12 @@ from src.prompts.tool_agent import (
 from src.tools.hotel_tools import build_hotel_tools
 from src.tools.knowledge_tools import search_hotel_knowledge
 
+from langchain_core.messages import BaseMessage
+
+from src.memory.short_term import (
+    CONVERSATION_CONTEXT_INSTRUCTIONS
+)
+
 logger = logging.getLogger(__name__)
 
 
@@ -115,8 +121,11 @@ class ToolChatService:
             name=tool_name
         )
 
-    def chat(self, message: str) -> str:
-
+    def chat(
+            self,
+            message: str,
+            history: list[BaseMessage] | None = None
+    ) -> str:
         current_date = datetime.now(
             ZoneInfo("Asia/Colombo")
         ).date()
@@ -125,10 +134,19 @@ class ToolChatService:
             current_date=current_date.isoformat()
         )
 
+        if history is not None:
+            system_prompt += (
+                    "\n\n" + CONVERSATION_CONTEXT_INSTRUCTIONS
+            )
+
         messages = [
             SystemMessage(content=system_prompt),
+
+            *(history or []),
+
             HumanMessage(content=message)
         ]
+
         self.llm_calls = 0
 
         for _ in range(self.MAX_TOOL_ROUNDS):

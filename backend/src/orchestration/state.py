@@ -74,6 +74,8 @@ class AgentState(MessagesState):
 
     action_response: str | None
 
+    conversation_owner: str | None
+
 def create_initial_state(
     message: str
 ) -> AgentState:
@@ -117,4 +119,6 @@ def create_initial_state(
         "confirmation_approved": None,
 
         "action_response": None,
+
+        "conversation_owner": None,
     }

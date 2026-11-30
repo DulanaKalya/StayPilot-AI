@@ -22,6 +22,7 @@ from src.schemas.chat import (
     ConfirmationDetails
 )
 
+from langchain_core.messages import HumanMessage
 
 logger = logging.getLogger(__name__)
 
@@ -114,12 +115,23 @@ class GraphChatService:
             )
 
     def chat(
-        self,
-        guest_id: UUID,
-        message: str
+            self,
+            guest_id: UUID,
+            message: str,
+            thread_id: UUID | None = None
     ) -> ChatResponse:
 
-        thread_id = uuid4()
+        message = message.strip()
+
+        if not message:
+            raise ValueError(
+                "Message cannot be empty."
+            )
+
+        is_new_thread = thread_id is None
+
+        if is_new_thread:
+            thread_id = uuid4()
 
         config = self.build_config(thread_id)
 
@@ -127,45 +139,72 @@ class GraphChatService:
             guest_id=guest_id
         )
 
-        initial_state = create_initial_state(
-            message
-        )
-
         with self.lock:
+
+            if not is_new_thread:
+
+                snapshot = self.graph.get_state(config)
+
+                # Verify conversation ownership.
+
+                if snapshot.values.get(
+                        "conversation_owner"
+                ) != str(guest_id):
+                    raise ConfirmationNotFound(
+                        "Conversation not found."
+                    )
+
+                # Do not overwrite an unfinished operation.
+
+                if snapshot.values.get(
+                        "pending_action"
+                ) is not None:
+                    raise ConfirmationConflict(
+                        "Resolve the pending operation "
+                        "before sending another message."
+                    )
+
+                # Block other incomplete executions.
+
+                if snapshot.next:
+                    raise ConfirmationConflict(
+                        "The previous execution has not completed."
+                    )
 
             try:
 
                 result = self.graph.invoke(
-                    initial_state,
+                    {
+                        "messages": [
+                            HumanMessage(content=message)
+                        ],
+
+                        "user_message": message
+                    },
 
                     config=config,
 
                     context=context
                 )
 
-                response = self.format_response(
+                return self.format_response(
                     result,
                     thread_id
                 )
 
             except Exception:
 
-                self.cleanup_thread(thread_id)
+                if is_new_thread:
+                    self.cleanup_thread(thread_id)
 
                 raise
 
-            if response.status == "completed":
-
-                self.cleanup_thread(thread_id)
-
-            return response
-
     def confirm(
-        self,
-        guest_id: UUID,
-        thread_id: UUID,
-        action_id: UUID,
-        approved: bool
+            self,
+            guest_id: UUID,
+            thread_id: UUID,
+            action_id: UUID,
+            approved: bool
     ) -> ChatResponse:
 
         config = self.build_config(thread_id)
@@ -178,15 +217,11 @@ class GraphChatService:
 
             snapshot = self.graph.get_state(config)
 
-            # Verify ownership before exposing
-            # any information about the proposal.
-
             if snapshot.values.get(
-                "confirmation_owner"
+                    "conversation_owner"
             ) != str(guest_id):
-
                 raise ConfirmationNotFound(
-                    "Confirmation not found."
+                    "Conversation not found."
                 )
 
             pending_action = snapshot.values.get(
@@ -194,26 +229,30 @@ class GraphChatService:
             )
 
             if pending_action is None:
-
                 raise ConfirmationConflict(
                     "No pending operation exists."
                 )
 
-            if pending_action["action_id"] != str(action_id):
+            if snapshot.values.get(
+                    "confirmation_owner"
+            ) != str(guest_id):
+                raise ConfirmationNotFound(
+                    "Confirmation not found."
+                )
 
+            if pending_action["action_id"] != str(action_id):
                 raise ConfirmationConflict(
                     "Action ID does not match."
                 )
 
             if (
-                "confirmation" not in snapshot.next
+                    "confirmation" not in snapshot.next
 
-                or not any(
-                    task.interrupts
-                    for task in snapshot.tasks
-                )
+                    or not any(
+                task.interrupts
+                for task in snapshot.tasks
+            )
             ):
-
                 raise ConfirmationConflict(
                     "The operation is not awaiting confirmation."
                 )
@@ -230,18 +269,10 @@ class GraphChatService:
                 approved=approved
             )
 
-            response = self.format_response(
+            return self.format_response(
                 result,
                 thread_id
             )
-
-            if response.status == "completed":
-
-                self.cleanup_thread(thread_id)
-
-            return response
-
-
 # Shared service instance for this backend process.
 
 # graph_chat_service = GraphChatService()
