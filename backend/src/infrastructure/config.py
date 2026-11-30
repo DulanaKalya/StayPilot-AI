@@ -99,6 +99,26 @@ class Settings(BaseSettings):
     deepgram_tts_model: str = "aura-2-thalia-en"
     deepgram_tts_sample_rate: int = 24000
 
+    # Silero VAD Configuration
+
+    vad_activation_threshold: float = 0.5
+
+    vad_min_speech_duration: float = 0.05
+
+    vad_min_silence_duration: float = 0.55
+
+    vad_prefix_padding_duration: float = 0.5
+
+    # Voice Turn Detection
+
+    voice_min_endpointing_delay: float = 0.8
+
+    voice_max_endpointing_delay: float = 3.0
+
+    # Voice Interruption
+
+    voice_min_interruption_duration: float = 0.5
+
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",
