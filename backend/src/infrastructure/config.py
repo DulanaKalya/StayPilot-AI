@@ -59,6 +59,16 @@ class Settings(BaseSettings):
 
     hf_token: SecretStr | None = None
 
+    # MCP Configuration
+
+    mcp_host: str = "127.0.0.1"
+
+    mcp_port: int = 8002
+
+    mcp_server_url: str = (
+        "http://127.0.0.1:8002/mcp"
+    )
+
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",
