@@ -170,7 +170,7 @@ export function ReservationsPage() {
                                         {stat.label}
                                     </p>
 
-                                    <p className="mt-2 text-3xl font-semibold text-primary">
+                                    <p className="mt-2 text-3xl font-semibold text-foreground">
                                         {stat.value}
                                     </p>
 
@@ -282,7 +282,7 @@ export function ReservationsPage() {
                                             Total booking price
                                         </span>
 
-                                        <span className="text-xl font-semibold text-primary">
+                                        <span className="text-xl font-semibold text-foreground">
 
                                             {reservation.currency}{" "}
 

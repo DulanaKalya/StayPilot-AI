@@ -214,7 +214,7 @@ export function ChatPage({
 
                         role="alert"
 
-                        className="space-y-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+                        className="space-y-2 rounded-xl border border-destructive/25 bg-destructive/10 p-4 text-sm text-destructive"
                     >
 
                         <div className="flex items-center gap-2 font-medium">
@@ -246,7 +246,7 @@ export function ChatPage({
 
                 {chat.pendingConfirmation && (
 
-                    <p className="text-center text-xs text-amber-700">
+                    <p className="text-center text-xs text-warning">
 
                         {chat.isBlocked
                             ? "The operation outcome must be verified."

@@ -71,7 +71,7 @@ export function ChatInput({
 
                     rows={2}
 
-                    className="min-h-12 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0"
+                    className="min-h-12 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent"
 
                     onKeyDown={(event) => {
 

@@ -24,25 +24,33 @@ const quickActions = [
         title: "AI Chat",
         description: "Get instant answers about rooms, facilities and your stay.",
         path: "/chat",
-        icon: MessageSquare
+        icon: MessageSquare,
+        image: "/images/card-ocean-deck.jpg",
+        imageAlt: "Sun loungers on a wooden deck overlooking the ocean"
     },
     {
         title: "Voice Assistant",
         description: "Have a natural real-time conversation with your concierge.",
         path: "/voice",
-        icon: Mic
+        icon: Mic,
+        image: "/images/card-poolside-lodge.jpg",
+        imageAlt: "Poolside wooden lodge with lounge chairs at sunset"
     },
     {
         title: "Reservations",
         description: "View and manage your hotel reservations.",
         path: "/reservations",
-        icon: CalendarDays
+        icon: CalendarDays,
+        image: "/images/card-tropical-room.jpg",
+        imageAlt: "Bright tropical guest room with teak furniture"
     },
     {
         title: "Guest Services",
         description: "Request housekeeping, room service or other assistance.",
         path: "/guest-services",
-        icon: ConciergeBell
+        icon: ConciergeBell,
+        image: "/images/card-ocean-villa.jpg",
+        imageAlt: "Ocean-view villa lounge opening onto a private deck"
     }
 ]
 
@@ -57,7 +65,7 @@ export function OverviewPage() {
 
             <section>
 
-                <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary">
                     Azure Bay Resort
                 </p>
 
@@ -73,15 +81,20 @@ export function OverviewPage() {
 
             {/* Hero section */}
 
-            <section className="relative overflow-hidden rounded-2xl bg-primary px-6 py-10 text-primary-foreground sm:px-10">
+            <section className="relative overflow-hidden rounded-2xl bg-slate-900 px-6 py-12 text-white shadow-xl shadow-slate-900/15 sm:px-10 sm:py-16">
 
-                <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10" />
+                <img
+                    src="/images/hero-infinity-pool.jpg"
+                    alt=""
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                />
 
-                <div className="pointer-events-none absolute -bottom-40 right-8 h-80 w-80 rounded-full border border-white/10" />
+                {/* Darken the left side so the text stays readable over the photo */}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/60 to-slate-950/10" />
 
                 <div className="relative max-w-2xl">
 
-                    <div className="flex items-center gap-2 text-sm text-[#e4c795]">
+                    <div className="flex w-fit items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-medium text-white ring-1 ring-white/25">
 
                         <Sparkles className="h-4 w-4" />
 
@@ -107,7 +120,7 @@ export function OverviewPage() {
 
                         <Link
                             to="/chat"
-                            className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-medium text-primary transition-colors hover:bg-white/90"
+                            className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-medium text-brand-deep shadow-sm transition-colors hover:bg-white/90"
                         >
 
                             <MessageSquare className="h-4 w-4" />
@@ -118,7 +131,7 @@ export function OverviewPage() {
 
                         <Link
                             to="/voice"
-                            className="inline-flex items-center gap-2 rounded-lg border border-white/30 px-5 py-3 text-sm font-medium transition-colors hover:bg-white/10"
+                            className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-5 py-3 text-sm font-medium transition-colors hover:bg-white/10"
                         >
 
                             <Mic className="h-4 w-4" />
@@ -155,11 +168,18 @@ export function OverviewPage() {
                                 className="group"
                             >
 
-                                <Card className="h-full transition-all group-hover:border-primary/40 group-hover:shadow-md">
+                                <Card className="h-full transition-all duration-200 group-hover:-translate-y-0.5 group-hover:ring-primary/30 group-hover:shadow-lg">
+
+                                    <img
+                                        src={action.image}
+                                        alt={action.imageAlt}
+                                        loading="lazy"
+                                        className="h-36 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                                    />
 
                                     <CardHeader>
 
-                                        <div className="mb-3 w-fit rounded-xl bg-secondary p-3">
+                                        <div className="-mt-10 mb-3 w-fit rounded-xl bg-card p-3 shadow-soft ring-1 ring-foreground/[0.07]">
 
                                             <Icon className="h-6 w-6 text-primary" />
 

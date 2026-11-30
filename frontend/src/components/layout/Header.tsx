@@ -4,6 +4,8 @@ import { NavLink, useLocation } from "react-router"
 import { navigation } from "@/config/navigation"
 import { cn } from "@/lib/utils"
 
+import { ThemeToggle } from "./ThemeToggle"
+
 
 export function Header() {
 
@@ -15,7 +17,7 @@ export function Header() {
 
     return (
 
-        <header className="sticky top-0 z-20 border-b bg-card">
+        <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-md">
 
             <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-8">
 
@@ -38,6 +40,8 @@ export function Header() {
                 </div>
 
                 <div className="flex items-center gap-3">
+
+                    <ThemeToggle />
 
                     <span className="hidden text-sm text-muted-foreground sm:block">
                         Demo Guest

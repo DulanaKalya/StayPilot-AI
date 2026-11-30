@@ -2,28 +2,29 @@ import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 
 
+// Token-based so each status adapts to light and dark mode.
 const statusStyles: Record<string, string> = {
 
     confirmed:
-        "border-green-200 bg-green-50 text-green-700",
+        "border-success/25 bg-success/10 text-success",
 
     checked_in:
-        "border-blue-200 bg-blue-50 text-blue-700",
+        "border-info/25 bg-info/10 text-info",
 
     checked_out:
-        "border-slate-200 bg-slate-50 text-slate-700",
+        "border-border bg-muted text-muted-foreground",
 
     pending:
-        "border-amber-200 bg-amber-50 text-amber-700",
+        "border-warning/25 bg-warning/10 text-warning",
 
     in_progress:
-        "border-blue-200 bg-blue-50 text-blue-700",
+        "border-info/25 bg-info/10 text-info",
 
     completed:
-        "border-green-200 bg-green-50 text-green-700",
+        "border-success/25 bg-success/10 text-success",
 
     cancelled:
-        "border-red-200 bg-red-50 text-red-700"
+        "border-destructive/25 bg-destructive/10 text-destructive"
 }
 
 

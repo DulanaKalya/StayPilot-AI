@@ -133,7 +133,18 @@ export function GuestServicesPage() {
 
             </header>
 
-            <section className="rounded-2xl bg-primary p-6 text-primary-foreground">
+            <section className="relative overflow-hidden rounded-2xl bg-slate-900 p-6 text-white shadow-xl shadow-slate-900/15 sm:p-8">
+
+                <img
+                    src="/images/guest-services-pool.jpg"
+                    alt=""
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_72%]"
+                />
+
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-slate-950/20" />
+
+                <div className="relative">
+
 
                 <h2 className="text-xl font-semibold">
                     How can we make your stay better?
@@ -146,12 +157,14 @@ export function GuestServicesPage() {
 
                 <Link
                     to="/chat"
-                    className="mt-5 inline-flex rounded-lg bg-white px-4 py-2 text-sm font-medium text-primary"
+                    className="mt-5 inline-flex rounded-lg bg-white px-4 py-2 text-sm font-medium text-brand-deep shadow-sm transition-colors hover:bg-white/90"
                 >
 
                     Request a service
 
                 </Link>
+
+                </div>
 
             </section>
 
@@ -201,7 +214,7 @@ export function GuestServicesPage() {
                                         {item.label}
                                     </p>
 
-                                    <p className="mt-2 text-3xl font-semibold text-primary">
+                                    <p className="mt-2 text-3xl font-semibold text-foreground">
                                         {item.count}
                                     </p>
 

@@ -39,6 +39,10 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+    --color-brand-deep: var(--brand-deep);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-info: var(--info);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -48,73 +52,112 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* StayPilot AI — Neutral theme with an emerald accent (light + dark)
+   Neutral grey surfaces; emerald only for actions, links, active state and icons. Dark mode via the
+   `.dark` class on <html>, set by useTheme / the inline script in index.html. */
+
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --background: #f1f3f5;
+    --foreground: #111827;
+
+    --card: #ffffff;
+    --card-foreground: #111827;
+
+    --popover: #ffffff;
+    --popover-foreground: #111827;
+
+    --primary: #047857;             /* emerald-700, AA with white text */
+    --primary-foreground: #ffffff;
+
+    --secondary: #eef0f3;           /* emerald tint: icon tiles, active nav */
+    --secondary-foreground: #1f2937;
+
+    --muted: #eceef1;
+    --muted-foreground: #6b7280;
+
+    --accent: #eef0f3;
+    --accent-foreground: #1f2937;
+
+    --destructive: #dc2626;
+
+    --border: #e2e5e9;
+    --input: #d6dae0;
+    --ring: #10b981;
+
+    --brand-deep: #111827;          /* text on white CTA buttons */
+
+    --success: #15803d;
+    --warning: #b45309;
+    --info: #0369a1;
+
+    --chart-1: #047857;
+    --chart-2: #10b981;
+    --chart-3: #0ea5e9;
+    --chart-4: #f59e0b;
+    --chart-5: #022c22;
+
+    --radius: 0.875rem;
+
+    --sidebar: #f8f9fb;             /* lightly tinted, sits between page and cards */
+    --sidebar-foreground: #374151;
+    --sidebar-primary: #047857;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e8f3ee;
+    --sidebar-accent-foreground: #065f46;
+    --sidebar-border: #e4e7eb;
+    --sidebar-ring: #10b981;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    color-scheme: dark;
+
+    --background: #0f1115;
+    --foreground: #e5e7eb;
+
+    --card: #171a1f;
+    --card-foreground: #e5e7eb;
+
+    --popover: #171a1f;
+    --popover-foreground: #e5e7eb;
+
+    --primary: #34d399;             /* emerald-400 on dark, dark text on it */
+    --primary-foreground: #022c22;
+
+    --secondary: #1f242b;
+    --secondary-foreground: #e5e7eb;
+
+    --muted: #1b1f25;
+    --muted-foreground: #9ca3af;
+
+    --accent: #1f242b;
+    --accent-foreground: #e5e7eb;
+
+    --destructive: #f87171;
+
+    --border: #272c34;
+    --input: #2f353e;
+    --ring: #34d399;
+
+    --brand-deep: #111827;
+
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --info: #38bdf8;
+
+    --chart-1: #34d399;
+    --chart-2: #6ee7b7;
+    --chart-3: #38bdf8;
+    --chart-4: #fbbf24;
+    --chart-5: #a7f3d0;
+
+    --sidebar: #13161a;
+    --sidebar-foreground: #cbd2da;
+    --sidebar-primary: #34d399;
+    --sidebar-primary-foreground: #022c22;
+    --sidebar-accent: #1c2a25;
+    --sidebar-accent-foreground: #6ee7b7;
+    --sidebar-border: #22262d;
+    --sidebar-ring: #34d399;
 }
 
 @layer base {
@@ -129,60 +172,23 @@
     }
 }
 
-/* StayPilot AI — Light theme */
-
-:root {
-    --background: #f7f8f5;
-    --foreground: #172b26;
-
-    --card: #ffffff;
-    --card-foreground: #172b26;
-
-    --popover: #ffffff;
-    --popover-foreground: #172b26;
-
-    --primary: #173c35;
-    --primary-foreground: #ffffff;
-
-    --secondary: #e8eeea;
-    --secondary-foreground: #173c35;
-
-    --muted: #edf0ed;
-    --muted-foreground: #64748b;
-
-    --accent: #f1e7d4;
-    --accent-foreground: #173c35;
-
-    --destructive: #dc2626;
-
-    --border: #dce4df;
-    --input: #dce4df;
-    --ring: #52786c;
-
-    --radius: 0.75rem;
-
-    --sidebar: #173c35;
-    --sidebar-foreground: #f7f8f5;
-
-    --sidebar-primary: #c5a46d;
-    --sidebar-primary-foreground: #172b26;
-
-    --sidebar-accent: #31564d;
-    --sidebar-accent-foreground: #ffffff;
-
-    --sidebar-border: #31564d;
-    --sidebar-ring: #c5a46d;
+/* Brand gradient used by hero banners */
+@utility bg-brand-gradient {
+    background-image:
+        radial-gradient(90% 120% at 100% 0%, rgba(16, 185, 129, 0.32) 0%, transparent 55%),
+        linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
 }
 
-body {
-    margin: 0;
-    min-width: 320px;
-    min-height: 100vh;
-    font-family: Inter, system-ui, sans-serif;
+/* Layered soft shadow for cards */
+@utility shadow-soft {
+    box-shadow:
+        0 1px 2px rgb(0 0 0 / 0.04),
+        0 4px 16px -4px rgb(0 0 0 / 0.07);
 }
+
 .staypilot-visualizer {
-    --lk-fg: #e4c795;
-    --lk-va-bg: rgba(255, 255, 255, 0.2);
+    --lk-fg: var(--primary-foreground);
+    --lk-va-bg: rgba(255, 255, 255, 0.25);
 
     width: 100%;
     height: 100%;

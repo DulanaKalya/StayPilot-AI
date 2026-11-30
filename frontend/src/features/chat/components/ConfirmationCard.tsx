@@ -184,7 +184,7 @@ export function ConfirmationCard({
 
                     <Badge
                         variant="outline"
-                        className="border-amber-200 bg-amber-50 text-amber-800"
+                        className="border-warning/25 bg-warning/10 text-warning"
                     >
 
                         <Clock3 className="h-3 w-3" />

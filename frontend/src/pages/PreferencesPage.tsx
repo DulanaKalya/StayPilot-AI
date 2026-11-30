@@ -250,14 +250,19 @@ export function PreferencesPage() {
                                             {item.label}
                                         </p>
 
-                                        <p className="mt-1 font-semibold capitalize">
+                                        {value ? (
 
-                                            {value
-                                                ? value.replaceAll("_", " ")
-                                                : "Not specified"
-                                            }
+                                            <p className="mt-1 font-semibold capitalize">
+                                                {value.replaceAll("_", " ")}
+                                            </p>
 
-                                        </p>
+                                        ) : (
+
+                                            <p className="mt-1 text-sm italic text-muted-foreground">
+                                                Not specified
+                                            </p>
+
+                                        )}
 
                                     </div>
 

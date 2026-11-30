@@ -66,7 +66,7 @@ export function VoicePage() {
 
                     role="alert"
 
-                    className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+                    className="flex items-start gap-3 rounded-xl border border-destructive/25 bg-destructive/10 p-4 text-sm text-destructive"
                 >
 
                     <AlertCircle className="h-5 w-5 shrink-0" />

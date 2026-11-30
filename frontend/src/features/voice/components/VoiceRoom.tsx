@@ -68,9 +68,9 @@ export function VoiceRoom({
                                 className={
                                     isConnected
 
-                                        ? "h-2 w-2 rounded-full bg-green-500"
+                                        ? "h-2 w-2 rounded-full bg-success"
 
-                                        : "h-2 w-2 rounded-full bg-amber-500"
+                                        : "h-2 w-2 rounded-full bg-warning"
                                 }
                             />
 
@@ -107,7 +107,7 @@ export function VoiceRoom({
 
                     {speakerMuted && (
 
-                        <p className="text-center text-xs text-amber-700">
+                        <p className="text-center text-xs text-warning">
 
                             Assistant audio is muted.
                             Do not approve actions without
