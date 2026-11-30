@@ -94,6 +94,11 @@ class Settings(BaseSettings):
     deepgram_stt_model: str = "nova-3"
     deepgram_stt_language: str = "en"
 
+    # Deepgram TTS Configuration
+
+    deepgram_tts_model: str = "aura-2-thalia-en"
+    deepgram_tts_sample_rate: int = 24000
+
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",
