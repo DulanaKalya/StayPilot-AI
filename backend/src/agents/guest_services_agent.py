@@ -19,6 +19,10 @@ from src.prompts.guest_services import (
 
 from src.memory.short_term import get_recent_history
 
+from src.tools.memory_tools import (
+    build_service_memory_tool
+)
+
 def guest_services_node(
     state: AgentState,
     runtime: Runtime[AgentContext]
@@ -39,6 +43,12 @@ def guest_services_node(
         pending_actions=pending_actions
     )
 
+    tools.append(
+        build_service_memory_tool(
+            guest_id=guest_id
+        )
+    )
+
     service = ToolChatService(
         guest_id=guest_id,
         tools=tools,
@@ -49,7 +59,12 @@ def guest_services_node(
 
         message=state["user_message"],
 
-        history=get_recent_history(state)
+        history=get_recent_history(state),
+
+        preferences=state.get(
+            "guest_preferences",
+            {}
+        )
     )
 
     new_action = None

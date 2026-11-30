@@ -19,6 +19,10 @@ from src.prompts.reservation import (
 
 from src.memory.short_term import get_recent_history
 
+from src.tools.memory_tools import (
+    build_reservation_memory_tool
+)
+
 
 def reservation_node(
     state: AgentState,
@@ -40,6 +44,12 @@ def reservation_node(
         pending_actions=pending_actions
     )
 
+    tools.append(
+        build_reservation_memory_tool(
+            guest_id=guest_id
+        )
+    )
+
     service = ToolChatService(
         guest_id=guest_id,
         tools=tools,
@@ -50,7 +60,12 @@ def reservation_node(
 
         message=state["user_message"],
 
-        history=get_recent_history(state)
+        history=get_recent_history(state),
+
+        preferences=state.get(
+            "guest_preferences",
+            {}
+        )
     )
 
     new_action = None

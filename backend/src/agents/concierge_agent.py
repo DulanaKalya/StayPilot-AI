@@ -62,7 +62,12 @@ def concierge_node(
 
         message=state["user_message"],
 
-        history=get_recent_history(state)
+        history=get_recent_history(state),
+
+        preferences=state.get(
+            "guest_preferences",
+            {}
+        )
     )
 
     # Programmatic grounding guardrail.

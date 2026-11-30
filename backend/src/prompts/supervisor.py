@@ -113,4 +113,54 @@ Route: unsupported
 Agents: none
 
 Return only the structured routing plan.
+
+PREFERENCE ROUTING:
+
+preference_update:
+The guest is only stating, updating or asking
+to forget a lasting personal preference.
+Return an empty agents list.
+
+preference_query:
+The guest is asking what personal preferences
+are currently remembered.
+Return an empty agents list.
+
+If a preference statement is combined with a hotel
+question or an operational request, use hotel_request
+and select the required specialized agents.
+
+EXAMPLES:
+
+Guest: Remember that I prefer Ocean View rooms.
+Route: preference_update
+Agents: none
+
+Guest: Forget my preferred room type.
+Route: preference_update
+Agents: none
+
+Guest: What preferences do you remember about me?
+Route: preference_query
+Agents: none
+
+Guest: I always prefer vegetarian meals.
+What breakfast options do you have?
+Route: hotel_request
+Agents: concierge
+
+EPISODIC MEMORY ROUTING:
+
+- Questions about previous bookings or hotel
+  stays should route to reservation.
+- Questions about previous service requests
+  should route to guest_services.
+- Requests to repeat a previous service should
+  route to guest_services.
+- Requests to repeat a previous reservation
+  should route to reservation.
+- If the guest asks about both previous bookings
+  and previous service requests, select both agents.
+- Questions about saved personal preferences
+  should continue to use preference_query.
 """
