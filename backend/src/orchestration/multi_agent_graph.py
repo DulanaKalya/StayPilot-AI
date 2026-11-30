@@ -43,6 +43,9 @@ from src.orchestration.initialize_turn import (
     initialize_turn_node
 )
 
+from src.orchestration.memory_node import (
+    guest_memory_node
+)
 
 def build_multi_agent_graph(
     checkpointer=None
@@ -56,6 +59,11 @@ def build_multi_agent_graph(
     # -------------------------------
     # Register agent nodes
     # -------------------------------
+    builder.add_node(
+        "guest_memory",
+        guest_memory_node
+    )
+
     builder.add_node(
         "initialize_turn",
         initialize_turn_node
@@ -125,6 +133,11 @@ def build_multi_agent_graph(
 
     builder.add_edge(
         "initialize_turn",
+        "guest_memory"
+    )
+
+    builder.add_edge(
+        "guest_memory",
         "supervisor"
     )
 

@@ -12,7 +12,9 @@ class RoutingPlan(BaseModel):
     route_type: Literal[
         "hotel_request",
         "greeting",
-        "unsupported"
+        "unsupported",
+        "preference_update",
+        "preference_query"
     ]
 
     agents: list[AgentName] = Field(

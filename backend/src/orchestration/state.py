@@ -76,6 +76,12 @@ class AgentState(MessagesState):
 
     conversation_owner: str | None
 
+    guest_preferences: dict[str, str]
+
+    memory_notice: str | None
+
+    memory_read_failed: bool
+
 def create_initial_state(
     message: str
 ) -> AgentState:
@@ -121,4 +127,11 @@ def create_initial_state(
         "action_response": None,
 
         "conversation_owner": None,
+
+        "guest_preferences": {},
+
+        "memory_notice": None,
+
+        "memory_read_failed": False,
+
     }

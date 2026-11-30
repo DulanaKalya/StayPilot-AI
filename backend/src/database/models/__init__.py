@@ -4,6 +4,7 @@ from .room_type import RoomType
 from .room import Room
 from .reservation import Reservation
 from .service_request import ServiceRequest
+from src.database.models.guest_preference import GuestPreference
 
 
 __all__ = [
@@ -12,5 +13,6 @@ __all__ = [
     "RoomType",
     "Room",
     "Reservation",
-    "ServiceRequest"
+    "ServiceRequest",
+    "GuestPreference",
 ]

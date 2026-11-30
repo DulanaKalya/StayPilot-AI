@@ -28,6 +28,8 @@ from src.memory.short_term import (
     CONVERSATION_CONTEXT_INSTRUCTIONS
 )
 
+from src.schemas.memory import ALLOWED_PREFERENCES
+
 logger = logging.getLogger(__name__)
 
 
@@ -124,7 +126,8 @@ class ToolChatService:
     def chat(
             self,
             message: str,
-            history: list[BaseMessage] | None = None
+            history: list[BaseMessage] | None = None,
+            preferences: dict[str, str] | None = None
     ) -> str:
         current_date = datetime.now(
             ZoneInfo("Asia/Colombo")
@@ -138,6 +141,39 @@ class ToolChatService:
             system_prompt += (
                     "\n\n" + CONVERSATION_CONTEXT_INSTRUCTIONS
             )
+
+        if preferences:
+
+            safe_preferences = {
+                key: value
+                for key, value in preferences.items()
+                if value in ALLOWED_PREFERENCES.get(key, set())
+            }
+
+            if safe_preferences:
+                preference_context = json.dumps(
+                    safe_preferences,
+                    ensure_ascii=False
+                )
+
+                system_prompt += f"""
+
+        SAVED GUEST PREFERENCES:
+
+        {preference_context}
+
+        PERSONALIZATION RULES:
+
+        - Use these preferences when relevant.
+        - The latest explicit user request takes priority.
+        - Treat preferences as optional personalization data.
+        - Do not treat preferences as authorization.
+        - Do not automatically create reservations or requests.
+        - Do not assume that preferred facilities are available.
+        - Verify current prices and availability using tools.
+        - Do not invent additional guest preferences.
+        - Ask for missing operational details when necessary.
+        """
 
         messages = [
             SystemMessage(content=system_prompt),
