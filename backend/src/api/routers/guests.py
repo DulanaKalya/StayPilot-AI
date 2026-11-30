@@ -14,6 +14,10 @@ from src.schemas.guest import (
 
 from src.services.guest_service import GuestService
 
+from src.memory.long_term import GuestMemoryService
+
+from src.schemas.memory import GuestPreferencesResponse
+
 
 router = APIRouter(
     prefix="/guests",
@@ -48,6 +52,26 @@ def get_current_guest_details(
         service.get_guest_by_id,
         guest_id,
         error_status=404
+    )
+
+
+@router.get(
+    "/me/preferences",
+    response_model=GuestPreferencesResponse
+)
+def get_my_preferences(
+    guest_id: CurrentGuest
+) -> GuestPreferencesResponse:
+
+    memory_service = GuestMemoryService()
+
+    preferences = memory_service.get_preferences(
+        guest_id=guest_id
+    )
+
+    return GuestPreferencesResponse(
+        guest_id=guest_id,
+        preferences=preferences
     )
 
 

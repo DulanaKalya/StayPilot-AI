@@ -1,8 +1,14 @@
 import { useRef, useState } from "react"
 
-import { useMutation } from "@tanstack/react-query"
+import {
+    useMutation,
+    useQueryClient
+} from "@tanstack/react-query"
 
-import { sendChatMessage } from "../api/chatApi"
+import {
+    sendChatMessage,
+    confirmChatAction
+} from "../api/chatApi"
 
 import { getApiErrorMessage } from "@/api/errors"
 
@@ -47,6 +53,8 @@ function createSession(): ChatSession {
         isBlocked: false,
 
         isSending: false,
+
+        isConfirming: false,
 
         error: null
     }
@@ -119,6 +127,15 @@ export function useChat() {
     const mutation = useMutation({
 
         mutationFn: sendChatMessage,
+
+        retry: false
+    })
+
+    const queryClient = useQueryClient()
+
+    const confirmationMutation = useMutation({
+
+        mutationFn: confirmChatAction,
 
         retry: false
     })
@@ -211,6 +228,12 @@ export function useChat() {
                         : null
             })
 
+            // A plain chat message can change long-term
+            // preferences, e.g. "I prefer vegetarian meals."
+            void queryClient.invalidateQueries({
+                queryKey: ["preferences"]
+            })
+
         } catch (error) {
 
             updateSession({
@@ -224,6 +247,132 @@ export function useChat() {
 
             updateSession({
                 isSending: false
+            })
+
+            requestLock.current = false
+        }
+    }
+
+
+    async function confirmAction(
+
+        actionId: string,
+
+        approved: boolean
+
+    ): Promise<void> {
+
+        const current = sessionRef.current
+
+        const pending = current.pendingConfirmation
+
+        if (
+            requestLock.current ||
+            current.isBlocked ||
+            !current.threadId ||
+            !pending ||
+            pending.action_id !== actionId ||
+            typeof approved !== "boolean"
+        ) {
+            return
+        }
+
+        requestLock.current = true
+
+        const decisionMessage = createMessage(
+            "user",
+            approved
+                ? "I approve this action."
+                : "I reject this action."
+        )
+
+        updateSession({
+
+            messages: [
+                ...current.messages,
+                decisionMessage
+            ],
+
+            isConfirming: true,
+
+            error: null
+        })
+
+        try {
+
+            const result =
+                await confirmationMutation.mutateAsync({
+
+                    thread_id: current.threadId,
+
+                    action_id: pending.action_id,
+
+                    approved
+                })
+
+            validateResponse(
+                result,
+                current.threadId
+            )
+
+            if (
+                result.status !== "completed" ||
+                result.confirmation != null
+            ) {
+
+                throw new Error(
+                    "Unexpected confirmation response."
+                )
+            }
+
+            const assistantMessage = createMessage(
+
+                "assistant",
+
+                result.response
+            )
+
+            updateSession({
+
+                messages: [
+                    ...sessionRef.current.messages,
+                    assistantMessage
+                ],
+
+                pendingConfirmation: null,
+
+                threadId: result.thread_id
+            })
+
+            // Refresh relevant server-state caches.
+            // These keys will be used by our future dashboards.
+
+            void queryClient.invalidateQueries({
+                queryKey: ["reservations"]
+            })
+
+            void queryClient.invalidateQueries({
+                queryKey: ["guest-services"]
+            })
+
+            void queryClient.invalidateQueries({
+                queryKey: ["preferences"]
+            })
+
+        } catch (error) {
+
+            updateSession({
+
+                error: getApiErrorMessage(error),
+
+                isBlocked: true
+            })
+
+        } finally {
+
+            updateSession({
+
+                isConfirming: false
             })
 
             requestLock.current = false
@@ -250,6 +399,8 @@ export function useChat() {
         setSession(nextSession)
 
         mutation.reset()
+
+        confirmationMutation.reset()
     }
 
 
@@ -259,12 +410,22 @@ export function useChat() {
 
         sendMessage,
 
+        confirmAction,
+
         newChat,
 
         canSend:
             !session.isSending &&
+            !session.isConfirming &&
             !session.isBlocked &&
-            !session.pendingConfirmation
+            !session.pendingConfirmation,
+
+        canConfirm:
+            !session.isSending &&
+            !session.isConfirming &&
+            !session.isBlocked &&
+            !!session.pendingConfirmation &&
+            !!session.threadId
     }
 }
 

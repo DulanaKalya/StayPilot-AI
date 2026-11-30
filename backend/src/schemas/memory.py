@@ -1,4 +1,5 @@
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
@@ -57,3 +58,10 @@ class PreferencePatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     changes: list[PreferenceChange]
+
+
+class GuestPreferencesResponse(BaseModel):
+
+    guest_id: UUID
+
+    preferences: dict[str, str]

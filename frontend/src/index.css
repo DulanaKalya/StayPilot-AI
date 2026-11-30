@@ -180,3 +180,14 @@ body {
     min-height: 100vh;
     font-family: Inter, system-ui, sans-serif;
 }
+.staypilot-visualizer {
+    --lk-fg: #e4c795;
+    --lk-va-bg: rgba(255, 255, 255, 0.2);
+
+    width: 100%;
+    height: 100%;
+}
+
+.staypilot-visualizer .lk-audio-bar {
+    border-radius: 9999px;
+}

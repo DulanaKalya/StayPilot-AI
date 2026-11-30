@@ -53,7 +53,7 @@ server.setup_fnc = prewarm
 
 
 @server.rtc_session(
-    agent_name="staypilot-voice-agent"
+    agent_name=settings.livekit_agent_name
 )
 async def entrypoint(ctx: JobContext):
 

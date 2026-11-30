@@ -11,6 +11,8 @@ import {
     queryClient
 } from "@/config/queryClient"
 
+import "@livekit/components-styles"
+
 import "./index.css"
 import App from "./App.tsx"
 

@@ -74,5 +74,7 @@ export interface ChatSession {
 
     isSending: boolean
 
+    isConfirming: boolean
+
     error: string | null
 }

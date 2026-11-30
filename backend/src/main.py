@@ -10,6 +10,7 @@ from src.api.routers import (
     service_requests
 )
 from src.api.routers import chat
+from src.api.routers import voice
 
 from contextlib import asynccontextmanager
 
@@ -122,6 +123,11 @@ app.include_router(
 
 app.include_router(
     service_requests.router,
+    prefix="/api/v1"
+)
+
+app.include_router(
+    voice.router,
     prefix="/api/v1"
 )
 

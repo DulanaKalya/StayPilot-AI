@@ -3,8 +3,7 @@ import { useEffect, useRef } from "react"
 import {
     Bot,
     Plus,
-    AlertCircle,
-    Clock3
+    AlertCircle
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -17,6 +16,9 @@ import { ChatInput } from
 
 import { ChatSuggestions } from
     "@/features/chat/components/ChatSuggestions"
+
+import { ConfirmationCard } from
+    "@/features/chat/components/ConfirmationCard"
 
 import type { ChatController } from
     "@/features/chat/hooks/useChat"
@@ -51,6 +53,7 @@ export function ChatPage({
     }, [
         chat.messages,
         chat.isSending,
+        chat.isConfirming,
         chat.pendingConfirmation,
         chat.error
     ])
@@ -100,6 +103,7 @@ export function ChatPage({
 
                     disabled={
                         chat.isSending ||
+                        chat.isConfirming ||
                         chat.isBlocked ||
                         !!chat.pendingConfirmation
                     }
@@ -182,33 +186,24 @@ export function ChatPage({
                     </div>
                 )}
 
-                {/* Temporary confirmation preview */}
+                {/* Human-in-the-loop confirmation */}
 
                 {chat.pendingConfirmation && (
 
-                    <div className="ml-0 space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:ml-12">
+                    <div className="sm:ml-12">
 
-                        <div className="flex items-center gap-2 font-medium text-amber-900">
+                        <ConfirmationCard
 
-                            <Clock3 className="h-5 w-5" />
+                            key={chat.pendingConfirmation.action_id}
 
-                            Awaiting confirmation
+                            confirmation={chat.pendingConfirmation}
 
-                        </div>
+                            onDecision={chat.confirmAction}
 
-                        <p className="whitespace-pre-wrap text-sm text-amber-900">
+                            isConfirming={chat.isConfirming}
 
-                            {chat.pendingConfirmation.summary}
-
-                        </p>
-
-                        <p className="text-xs text-amber-800">
-
-                            This action has not been executed.
-                            Approval controls will be added
-                            in the next implementation step.
-
-                        </p>
+                            disabled={!chat.canConfirm}
+                        />
 
                     </div>
                 )}
@@ -253,7 +248,12 @@ export function ChatPage({
 
                     <p className="text-center text-xs text-amber-700">
 
-                        Resolve the pending operation to continue.
+                        {chat.isBlocked
+                            ? "The operation outcome must be verified."
+                            : chat.isConfirming
+                                ? "Processing your decision..."
+                                : "Approve or reject the proposed action to continue."
+                        }
 
                     </p>
                 )}
@@ -264,7 +264,10 @@ export function ChatPage({
 
                     disabled={!chat.canSend}
 
-                    isSending={chat.isSending}
+                    isSending={
+                        chat.isSending ||
+                        chat.isConfirming
+                    }
                 />
 
                 <p className="text-center text-xs text-muted-foreground">

@@ -88,6 +88,13 @@ class Settings(BaseSettings):
     livekit_api_key: str | None = None
     livekit_api_secret: SecretStr | None = None
 
+    # Voice session configuration
+
+    livekit_agent_name: str = "staypilot-voice-agent"
+    livekit_token_ttl_minutes: int = 15
+    livekit_room_empty_timeout: int = 60
+    livekit_room_departure_timeout: int = 20
+
     # Deepgram Configuration
 
     deepgram_api_key: SecretStr | None = None

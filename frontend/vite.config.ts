@@ -115,7 +115,7 @@ export default defineConfig(({ mode, command, isPreview }) => {
 
             proxy: isDevelopment ? {
 
-                "^/api/v1/chat(?:/confirm)?$": {
+                "^/api/v1/(?:chat(?:/confirm)?|voice/session|guests/me(?:/preferences)?|reservations|service-requests)$": {
 
                     target: backendUrl,
 
