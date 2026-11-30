@@ -34,19 +34,11 @@ class VoiceBackendClient:
             )
         }
 
-    async def chat(
+    async def _post(
         self,
-        message: str,
-        thread_id: UUID | None = None
+        path: str,
+        payload: dict
     ) -> ChatResponse:
-
-        payload = {
-            "message": message
-        }
-
-        if thread_id is not None:
-
-            payload["thread_id"] = str(thread_id)
 
         try:
 
@@ -56,9 +48,7 @@ class VoiceBackendClient:
             ) as client:
 
                 response = await client.post(
-
-                    f"{self.base_url}/api/v1/chat",
-
+                    f"{self.base_url}{path}",
                     json=payload
                 )
 
@@ -73,3 +63,46 @@ class VoiceBackendClient:
             raise VoiceBackendError(
                 "Unable to obtain a verified backend response."
             ) from error
+
+    async def chat(
+        self,
+        message: str,
+        thread_id: UUID | None = None
+    ) -> ChatResponse:
+
+        payload = {
+            "message": message
+        }
+
+        if thread_id is not None:
+
+            payload["thread_id"] = str(thread_id)
+
+        return await self._post(
+            "/api/v1/chat",
+            payload
+        )
+
+    async def confirm(
+        self,
+        thread_id: UUID,
+        action_id: UUID,
+        approved: bool
+    ) -> ChatResponse:
+
+        if type(approved) is not bool:
+
+            raise ValueError(
+                "Approval must be a boolean."
+            )
+
+        payload = {
+            "thread_id": str(thread_id),
+            "action_id": str(action_id),
+            "approved": approved
+        }
+
+        return await self._post(
+            "/api/v1/chat/confirm",
+            payload
+        )
