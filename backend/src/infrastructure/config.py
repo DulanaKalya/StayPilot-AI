@@ -132,6 +132,15 @@ class Settings(BaseSettings):
 
     voice_backend_timeout: float = 60.0
 
+    # Voice Worker Configuration
+    # Health endpoint binding (8083 avoids clashing with FastAPI on 8081)
+
+    voice_worker_host: str = "127.0.0.1"
+
+    voice_worker_port: int = 8083
+
+    voice_worker_idle_processes: int = 1
+
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",

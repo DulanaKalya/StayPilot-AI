@@ -38,7 +38,15 @@ server = AgentServer(
         else None
     ),
 
-    num_idle_processes=1
+    # Built-in HTTP health endpoint
+    host=settings.voice_worker_host,
+
+    port=settings.voice_worker_port,
+
+    # Prewarmed idle processes (not a concurrency limit)
+    num_idle_processes=(
+        settings.voice_worker_idle_processes
+    )
 )
 
 

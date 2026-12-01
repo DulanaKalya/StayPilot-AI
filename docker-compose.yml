@@ -1,0 +1,366 @@
+name: staypilot-ai
+
+
+# Shared log rotation: ~3 x 10 MB per container
+x-logging: &default-logging
+
+  driver: json-file
+
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+
+services:
+
+  # ==========================================
+  # Qdrant Vector Database
+  # ==========================================
+
+  qdrant:
+
+    image: ${QDRANT_IMAGE:?Set QDRANT_IMAGE in .env}
+
+    pull_policy: missing
+
+    restart: unless-stopped
+
+    logging: *default-logging
+
+    volumes:
+      - qdrant-data:/qdrant/storage
+
+    networks:
+      - tools-network
+
+    healthcheck:
+
+      test:
+        - CMD
+        - bash
+        - -ec
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/6333;
+          printf 'GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3;
+          read -r status <&3;
+          [[ "$$status" == *" 200 "* ]]
+
+      interval: 15s
+
+      timeout: 5s
+
+      retries: 5
+
+      start_period: 30s
+
+
+  # ==========================================
+  # FastAPI Backend
+  # ==========================================
+
+  backend:
+
+    image: staypilot-backend:1.0.0
+
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+
+      args:
+        UV_VERSION: ${UV_VERSION:-latest}
+
+    restart: unless-stopped
+
+    logging: *default-logging
+
+    init: true
+
+    env_file:
+      - ./config/.env.backend
+
+    environment:
+
+      QDRANT_URL: http://qdrant:6333
+
+      MCP_SERVER_URL: http://mcp:8002/mcp
+
+    command:
+      - uvicorn
+      - src.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8081"
+
+    volumes:
+      - backend-cache:/home/appuser/.cache
+
+    depends_on:
+
+      qdrant:
+        condition: service_healthy
+
+      mcp:
+        condition: service_healthy
+
+    networks:
+      - gateway-network
+      - tools-network
+      - voice-network
+
+    healthcheck:
+
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8081/health', timeout=5).close()"
+
+      interval: 20s
+
+      timeout: 10s
+
+      retries: 5
+
+      start_period: 60s
+
+
+  # ==========================================
+  # MCP Hotel Tool Server
+  # ==========================================
+
+  mcp:
+
+    image: staypilot-backend:1.0.0
+
+    pull_policy: never
+
+    restart: unless-stopped
+
+    logging: *default-logging
+
+    init: true
+
+    env_file:
+      - ./config/.env.mcp
+
+    environment:
+
+      MCP_HOST: 0.0.0.0
+
+      MCP_PORT: "8002"
+
+      QDRANT_URL: http://qdrant:6333
+
+      MCP_HEALTH_URL: http://127.0.0.1:8002/mcp
+
+    command:
+      - python
+      - -m
+      - src.mcp_servers.hotel_server
+
+    volumes:
+      - mcp-cache:/home/appuser/.cache
+
+    depends_on:
+
+      qdrant:
+        condition: service_healthy
+
+    networks:
+      - tools-network
+
+    healthcheck:
+
+      test:
+        - CMD
+        - python
+        - -m
+        - scripts.check_mcp_health
+
+      interval: 30s
+
+      timeout: 15s
+
+      retries: 5
+
+      start_period: 60s
+
+
+  # ==========================================
+  # LiveKit Voice Worker
+  # ==========================================
+
+  voice:
+
+    image: staypilot-backend:1.0.0
+
+    pull_policy: never
+
+    restart: unless-stopped
+
+    logging: *default-logging
+
+    init: true
+
+    stop_grace_period: 60s
+
+    env_file:
+      - ./config/.env.voice
+
+    environment:
+
+      VOICE_BACKEND_URL: http://backend:8081
+
+      VOICE_WORKER_HOST: 127.0.0.1
+
+      VOICE_WORKER_PORT: "8083"
+
+      VOICE_WORKER_IDLE_PROCESSES: "1"
+
+    command:
+      - python
+      - -m
+      - src.voice.worker
+      - start
+
+    volumes:
+      - voice-cache:/home/appuser/.cache
+
+    depends_on:
+
+      backend:
+        condition: service_healthy
+
+    networks:
+      - voice-network
+
+    healthcheck:
+
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8083/', timeout=5).close()"
+
+      interval: 30s
+
+      timeout: 10s
+
+      retries: 5
+
+      start_period: 90s
+
+
+  # ==========================================
+  # React Frontend + Nginx
+  # ==========================================
+
+  frontend:
+
+    image: staypilot-frontend:1.0.0
+
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    logging: *default-logging
+
+    environment:
+
+      BACKEND_URL: http://backend:8081
+
+      DEMO_API_KEY: ${DEMO_API_KEY:?Set DEMO_API_KEY in .env}
+
+      NGINX_LISTEN: "8080"
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    depends_on:
+
+      backend:
+        condition: service_healthy
+        restart: true
+
+    networks:
+      - gateway-network
+
+    healthcheck:
+
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/health
+
+      interval: 20s
+
+      timeout: 5s
+
+      retries: 3
+
+      start_period: 15s
+
+
+# ==========================================
+# Docker Networks
+# ==========================================
+
+# gateway: frontend <-> backend
+# tools:   backend <-> mcp <-> qdrant
+# voice:   backend <-> voice worker
+# Not internal: backend, mcp and voice need outbound internet access.
+
+networks:
+
+  gateway-network:
+    driver: bridge
+
+  tools-network:
+    driver: bridge
+
+  voice-network:
+    driver: bridge
+
+
+# ==========================================
+# Persistent Volumes
+# ==========================================
+# External volumes are never created or deleted by Compose.
+# Create the cache volumes first:
+#   docker volume create staypilot-mcp-cache
+#   docker volume create staypilot-voice-cache
+
+volumes:
+
+  qdrant-data:
+
+    external: true
+
+    name: ${QDRANT_VOLUME_NAME:-staypilot_qdrant_data}
+
+
+  mcp-cache:
+
+    external: true
+
+    name: staypilot-mcp-cache
+
+
+  voice-cache:
+
+    external: true
+
+    name: staypilot-voice-cache
+
+
+  # The backend also imports the RAG embedding code. Compose-managed,
+  # so it is created automatically (and removed by `down -v`).
+  backend-cache:
+
+    name: staypilot-backend-cache

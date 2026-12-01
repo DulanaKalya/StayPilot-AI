@@ -6,6 +6,10 @@
 !.env.example
 !.env.*.example
 
+# Private service configuration
+config/.env.*
+!config/.env.*.example
+
 secrets/
 credentials/
 *.pem

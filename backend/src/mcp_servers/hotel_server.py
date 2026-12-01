@@ -9,6 +9,10 @@ from mcp.server.fastmcp import FastMCP
 
 from mcp.server.fastmcp.exceptions import ToolError
 
+from mcp.server.transport_security import (
+    TransportSecuritySettings
+)
+
 from mcp.types import ToolAnnotations
 
 from src.infrastructure.config import settings
@@ -42,7 +46,24 @@ mcp = FastMCP(
 
     stateless_http=True,
 
-    json_response=True
+    json_response=True,
+
+    # DNS rebinding protection. This is not authentication:
+    # the MCP server must stay on a restricted internal network.
+    transport_security=TransportSecuritySettings(
+
+        enable_dns_rebinding_protection=True,
+
+        allowed_hosts=[
+            f"localhost:{settings.mcp_port}",
+            f"127.0.0.1:{settings.mcp_port}",
+            f"mcp:{settings.mcp_port}"
+        ],
+
+        # Only server-side Python clients call this server,
+        # so no browser origins are allowed.
+        allowed_origins=[]
+    )
 )
 
 
