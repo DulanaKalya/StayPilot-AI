@@ -1,0 +1,148 @@
+map $http_host $valid_host {
+    default 0;
+    localhost:8080 1;
+    127.0.0.1:8080 1;
+}
+
+# Reject unexpected browser origins
+
+map "$http_origin|$http_host" $valid_origin {
+    default 0;
+
+    "|localhost:8080" 1;
+    "|127.0.0.1:8080" 1;
+
+    "http://localhost:8080|localhost:8080" 1;
+    "http://127.0.0.1:8080|127.0.0.1:8080" 1;
+}
+
+# Allow only the required API operations
+
+map "$request_method:$uri" $allowed_api {
+    default 0;
+
+    "POST:/api/v1/chat" 1;
+    "POST:/api/v1/chat/confirm" 1;
+    "POST:/api/v1/voice/session" 1;
+
+    "GET:/api/v1/reservations" 1;
+    "GET:/api/v1/service-requests" 1;
+    "GET:/api/v1/guests/me" 1;
+    "GET:/api/v1/guests/me/preferences" 1;
+}
+
+server {
+
+    listen ${NGINX_LISTEN};
+
+    server_name localhost;
+
+    server_tokens off;
+
+    root /usr/share/nginx/html;
+
+    index index.html;
+
+    client_max_body_size 64k;
+
+    if ($valid_host = 0) {
+        return 403;
+    }
+
+    # ======================================
+    # React SPA routing
+    # ======================================
+
+    location / {
+
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Avoid caching the application entry point
+
+    location = /index.html {
+
+        add_header Cache-Control "no-cache";
+
+        try_files $uri =404;
+    }
+
+    # ======================================
+    # Static assets
+    # ======================================
+
+    location /assets/ {
+
+        expires 1y;
+
+        add_header Cache-Control "public, immutable";
+
+        try_files $uri =404;
+    }
+
+    # ======================================
+    # Health endpoint
+    # ======================================
+
+    location = /health {
+
+        access_log off;
+
+        default_type text/plain;
+
+        return 200 "ok\n";
+    }
+
+    # ======================================
+    # Backend API reverse proxy
+    # ======================================
+
+    location = /api {
+        return 404;
+    }
+
+    location /api/ {
+
+        if ($valid_origin = 0) {
+            return 403;
+        }
+
+        if ($http_x_staypilot_client != "web") {
+            return 403;
+        }
+
+        if ($allowed_api = 0) {
+            return 404;
+        }
+
+        proxy_pass ${BACKEND_URL};
+
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $proxy_host;
+
+        proxy_set_header X-Real-IP $remote_addr;
+
+        proxy_set_header X-Forwarded-For $remote_addr;
+
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_set_header X-API-Key "${DEMO_API_KEY}";
+
+        proxy_connect_timeout 10s;
+
+        proxy_send_timeout 90s;
+
+        proxy_read_timeout 90s;
+
+        proxy_next_upstream off;
+
+        proxy_buffering off;
+
+        proxy_cache off;
+
+        proxy_hide_header Cache-Control;
+
+        add_header Cache-Control "no-store" always;
+    }
+}
