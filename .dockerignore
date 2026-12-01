@@ -1,0 +1,46 @@
+# Git
+.git
+**/.git
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+
+# Python environments
+**/.venv
+**/venv
+
+# Python caches
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+
+# Frontend build files
+**/node_modules
+**/dist
+
+# IDE
+**/.idea
+**/.vscode
+
+# Logs and temporary files
+**/*.log
+**/*.tmp
+
+# Local media recordings
+**/*.wav
+**/*.mp3
+**/*.mp4
+
+# Documentation screenshots
+docs/screenshots/
+
+# Operating system
+**/.DS_Store
