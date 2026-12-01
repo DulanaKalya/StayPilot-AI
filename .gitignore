@@ -229,3 +229,5 @@ reports/generated/
 !Dockerfile
 !docker-compose.yml
 !compose.yaml
+# Local notes
+INTEGRATION_ISSUES.md
