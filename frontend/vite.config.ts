@@ -121,9 +121,9 @@ export default defineConfig(({ mode, command, isPreview }) => {
 
                     changeOrigin: true,
 
-                    timeout: 90000,
+                    timeout: 180000,
 
-                    proxyTimeout: 90000,
+                    proxyTimeout: 180000,
 
                     headers: {
                         "X-API-Key": demoApiKey

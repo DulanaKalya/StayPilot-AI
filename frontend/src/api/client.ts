@@ -5,7 +5,7 @@ export const apiClient = axios.create({
 
     baseURL: "/api/v1",
 
-    timeout: 90000,
+    timeout: 180000,
 
     headers: {
         "Content-Type": "application/json",

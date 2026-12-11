@@ -276,8 +276,10 @@ services:
 
       NGINX_LISTEN: "8080"
 
+    # Host port defaults to 8088 (8080 is used by another local project).
+    # Nginx only accepts Host headers for ports 8080 and 8088.
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${FRONTEND_PORT:-8088}:8080"
 
     depends_on:
 
