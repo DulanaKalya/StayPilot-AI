@@ -443,25 +443,3 @@ npm run lint
 ```
 
 **Validation status:** console voice integration and reservation proposal generation have been exercised during development. Spoken confirmation reliability was identified as an outstanding issue. Full browser-based integration, transaction acceptance tests and deployment should be verified against the current checkout before publishing results. No benchmark, test pass rate, or production performance claim is made here.
-
-## Demo Walkthrough
-
-Use only the synthetic demo guest and choose future, available dates:
-
-1. Ask the AI concierge about room categories and swimming pool opening hours.
-2. Request an Ocean View reservation, review the proposal, and reject the first attempt.
-3. Prepare a fresh proposal, approve it in the text UI, and verify the actual reservation in the dashboard.
-4. Update a preference through chat, start a new conversation, and inspect the Preferences page.
-5. Start a voice session, ask a hotel question, and demonstrate audio, transcripts and mute controls.
-6. Inspect the corresponding Langfuse trace and MCP execution logs.
-
-## Current Limitations
-
-- Local single-demo-guest authentication; no production multi-user login or tenant isolation.
-- No real payments, external hotel PMS integration, or staff fulfillment interface.
-- Text chat and voice use separate conversation threads; browser refresh recovery is not implemented.
-- Spoken transaction approval requires additional verification; use text confirmation cards for reliable transaction demonstrations.
-- Full application Docker Compose packaging, protected deployment, rate limiting, and automated reconciliation of uncertain operations remain deployment or hardening milestones.
-- No production load-testing or latency guarantee.
-
-**StayPilot AI**: An exploration of practical agentic AI engineering, real-time communication, persistent memory, and safe business workflow automation.
